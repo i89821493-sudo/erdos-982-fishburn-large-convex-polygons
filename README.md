@@ -1,4 +1,4 @@
-# Pinned distances in large convex polygons
+# Proofs of Erdős Problem #982 and the Fishburn Conjecture for Sufficiently Large Convex Polygons
 
 [Read the manuscript](Pinned-distances.pdf) · [Download the LaTeX source](main.tex) · [Erdős problem 982](https://www.erdosproblems.com/982)
 
