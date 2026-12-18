@@ -1,0 +1,2422 @@
+% One-file research manuscript. Use pdfLaTeX or XeLaTeX and rerun to resolve links.
+% All drawings are constructed by TikZ. No data or auxiliary source files are required.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{iftex}
+
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{lmodern}
+\usepackage{microtype,booktabs,graphicx,tikz,titlesec,fancyhdr}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[left=28mm,right=28mm,top=27mm,bottom=26mm,headheight=24pt,headsep=8mm,footskip=12mm]{geometry}
+% Color is confined to geometry. Open markers and line weights also encode the distinction.
+\colorlet{ink}{black}
+\colorlet{sea}{black!75}
+\definecolor{rust}{HTML}{233F62}
+\colorlet{steel}{black!68}
+\colorlet{hair}{black!36}
+\usepackage[unicode,hidelinks,
+ pdftitle={Pinned distances in large convex polygons},
+ pdfsubject={Fishburn's sum conjecture and Erdos problem 982 for sufficiently large orders (integrated research draft)},
+ pdfauthor={},bookmarksnumbered=true]{hyperref}
+\ifPDFTeX
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\fi
+\linespread{1.06}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1pt plus .4pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=9000
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize\scshape Pinned distances in large convex polygons}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\titleformat{\section}[block]{\normalfont\large\scshape\filcenter}{\thesection.}{.55em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{.45em}{}
+\titleformat{\paragraph}[runin]{\normalfont\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 3pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\paragraph}{0pt}{8pt plus 2pt minus 1pt}{.55em}
+\newtheoremstyle{result}{9pt}{8pt}{\itshape}{}{\bfseries}{.}{.55em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\smallcapline}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}
+ \normalfont\small{\scshape #1}\enspace #2
+ \end{minipage}\par\smallskip}
+% The pin is at twelve o'clock. Its parity is specified by the last argument.
+\newcommand{\modelpic}[3]{%
+\begin{tikzpicture}[x=1.61cm,y=1.61cm,line cap=round,line join=round]
+\pgfmathtruncatemacro{\last}{#1-1}
+\pgfmathtruncatemacro{\faridx}{floor(#1/2)}
+\pgfmathsetmacro{\rr}{#2}
+\draw[hair,thin] (0,0) circle[radius=1];
+\ifnum#1>7 \draw[hair,thin,densely dotted] (0,0) circle[radius=\rr];\fi
+\foreach \j in {0,...,\last}{
+ \pgfmathsetmacro{\rad}{mod(\j+#3,2)==1 ? \rr : 1}
+ \coordinate (P\j) at ({90+360*\j/#1}:\rad);
+}
+\fill[white] (P0) foreach \j in {1,...,\last}{--(P\j)} -- cycle;
+\draw[ink,line width=.45pt] (P0) foreach \j in {1,...,\last}{--(P\j)} -- cycle;
+\ifnum#1>7
+ \pgfmathtruncatemacro{\leftidx}{\faridx-1}
+ \pgfmathtruncatemacro{\rightidx}{\faridx+1}
+ \draw[rust,line width=1pt] (P\leftidx)--(P0)--(P\rightidx) (P0)--(P\faridx);
+\else
+ \draw[rust,line width=1pt] (P3)--(P0)--(P4);
+\fi
+\foreach \j in {0,...,\last}{
+ \pgfmathtruncatemacro{\oddpos}{mod(\j+#3,2)}
+ \ifnum#1=7 \fill[ink] (P\j) circle[radius=2pt];\else
+ \ifnum\oddpos=1 \filldraw[draw=sea,fill=white,line width=1pt] (P\j) circle[radius=2.1pt];
+ \else \fill[ink] (P\j) circle[radius=2.1pt];\fi\fi
+}
+\filldraw[fill=rust,draw=white,thick] (P0) circle[radius=3.1pt];
+\end{tikzpicture}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{14}{17}\selectfont\bfseries Pinned distances in large convex polygons\par}
+\vspace{4pt}
+{\normalsize Fishburn's sum conjecture and Erd\H{o}s problem 982\par}
+\vspace{5pt}
+{\small 18 December 2026\enspace $\cdot$\enspace Research draft\par}
+\end{center}
+\vspace{5pt}
+\begingroup
+\small\leftskip=2.2em\rightskip=2.2em\parfillskip=0pt plus 1fil
+\noindent\textsc{Abstract.}\enspace
+For a vertex $p$ of a strictly convex planar $n$-gon, let $D_p$ be the number of distinct positive
+distances from $p$ to the other vertices. We present a proposed proof that, for all sufficiently
+large $n$,
+\[
+             \sum_p D_p \ \ge\ \binom n2 ,
+       \qquad \max_p D_p \ \ge\ \lfloor n/2\rfloor .
+\]
+The second bound holds at a positive fraction of the vertices. Appendix~\ref{sec:pairs}
+also controls the number of isosceles triangles at those pins. We count both
+repeated entries and their witnesses. If every circle contains $o(n)$ vertices, the two counts give a
+lower bound of $(43/85-o(1))n^2$ for the sum. Near equality, almost all vertices lie on one or two
+circles.
+
+Reflections then recover an exact angular grid up to $o(n)$ insertions and deletions. We bound the
+excess over $\binom n2$ in terms of the number of these changes, detecting even a single missing
+vertex. The proposed equality cases are regular polygons in odd order and alternating concentric
+polygons with a prescribed radius ratio in even order. The argument gives no explicit threshold.
+\par
+\endgroup
+
+\pdfbookmark[1]{Contents}{outline}
+\begin{center}\scshape Contents\end{center}
+\newcommand{\entry}[3]{\noindent\hyperref[#3]{\makebox[1.6em][l]{#1}#2}\hfill\pageref{#3}\par}
+\begingroup\small\setlength{\parskip}{0pt}\setlength{\baselineskip}{11.8pt}
+\leftskip=2.2em\rightskip=2.2em
+\entry{1}{The sum bound and its equality cases}{sec:start}
+\entry{2}{A gain in the absence of a large circle}{sec:gain}
+\entry{3}{Concentration on one or two circles}{sec:con}
+\entry{4}{Recovering an exact angular grid}{sec:grid}
+\entry{5}{Exact counts and the cost of edits}{sec:edits}
+\entry{6}{Many vertices with distinct distances}{sec:many}
+\vspace{2pt}
+\entry{A}{Angles and algebraic curves}{sec:A}
+\entry{B}{Factorization and four moving centers}{sec:B}
+\entry{C}{Real order, four rows and long blocks}{sec:C}
+\entry{D}{Separating circular targets}{sec:D}
+\entry{E}{Reproducing the extremal counts}{sec:E}
+\entry{F}{Isosceles pairs at many vertices}{sec:pairs}
+\entry{}{References}{sec:refs}
+\entry{}{Open problems and research disclosures}{sec:closing}
+\endgroup
+
+% --------------------------------------------------------------------------
+\section{The sum bound and its equality cases}\label{sec:start}
+Let $V$ be a set of $n\ge3$ distinct extreme points of its convex hull in the real Euclidean plane.
+No three are collinear. We impose no restriction on cocircularities. Write
+\[
+ D_p(Y)=\#\{|p-y|:y\in Y\setminus\{p\}\},\qquad D_p=D_p(V),\qquad
+ \Delta(V)=\sum_{p\in V}D_p-\binom n2 .
+\]
+A row means all distances from one pin $p$. A class consists of the targets at one positive distance
+in that row. The same length contributes separately in different rows.
+
+Fishburn \cite{fish} asked for the sum bound. For the single-pin problem \cite{erdos},
+Nivasch et al.\ \cite{nppz} count isosceles triangles. Wu and Peng obtain a sum of at least
+$n^2/2$ for rational planar sets with no three collinear \cite{wp}, and a pin with
+$n-o(n)$ distances on any fixed noncircular strictly convex analytic oval \cite{oval}.
+Over the reals, regular odd polygons attain $\binom n2$.
+
+\clearpage
+\begin{thm}\label{main}
+There is an absolute $n_0$ such that $\Delta(V)\ge0$ whenever $n\ge n_0$. Up to similarity the
+following list gives equality. Put $c=\cos(2\pi/n)$ and place consecutive vertices at angular
+intervals $2\pi/n$ about the origin.
+\begin{center}
+\normalfont\renewcommand{\arraystretch}{1.26}\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Order & Radii in cyclic order & Inner radius\\ \midrule
+Odd & All $1$ & ---\\
+$0\bmod 4$ & Alternating $1,r$ & $(c+\sqrt{c^2+3})/3$\\
+$2\bmod 4$ & Alternating $1,r$ & $\sqrt{2+2c}-1$\\ \bottomrule
+\end{tabular*}
+\end{center}
+\end{thm}
+\smallskip
+\noindent\begin{minipage}{.333\linewidth}\centering
+\modelpic{7}{1}{0}\\[4pt]$n=7$\end{minipage}%
+\begin{minipage}{.333\linewidth}\centering
+\modelpic{8}{(cos(45)+sqrt(cos(45)^2+3))/3}{1}\\[4pt]$n=8$\end{minipage}%
+\begin{minipage}{.333\linewidth}\centering
+\modelpic{10}{sqrt(2+2*cos(36))-1}{0}\\[4pt]$n=10$\end{minipage}
+\par\vspace{3mm}
+\smallcapline{Equality models.}{The highlighted chords have equal length within each polygon. The two
+even examples illustrate the terminal tie from an inner pin and an outer pin, respectively. Open
+markers denote other inner vertices.}
+\medskip
+\begin{cor}[Erd\H{o}s problem 982]\label{pinned}
+For the same range of $n$, some vertex determines at least $\lfloor n/2\rfloor$ distinct distances.
+\end{cor}
+\begin{proof}
+By Theorem~\ref{main} the mean is at least $(n-1)/2$. Since the maximum is an integer, it is at least
+$\lceil(n-1)/2\rceil=\lfloor n/2\rfloor$. Regular polygons attain this value.
+\end{proof}
+
+\subsection{Counting repeated lengths}
+A repeated distance class of size $j$ costs $j-1$ distinct distances relative to a row with no
+repetitions. For each class with $j\ge2$ we count two things. First count the $j$ \emph{partnered
+entries} $(p,z)$ for which some $x\ne z$ satisfies $|p-x|=|p-z|>0$. Then count the $j(j-1)$ ordered
+triples $(p,z,x)$, retaining every witness $x$. A large class contributes very differently to the two
+totals.
+
+For example, a class of four has the same cost as three disjoint pairs. The former contributes four
+entries and twelve triples, the latter six entries and six triples. We will use convex order to limit
+the number of entries and perpendicular bisectors to limit the number of triples.
+Section~\ref{sec:gain} shows why these bounds together force a circle containing a positive fraction
+of the vertices near equality.
+
+\vfill
+\begingroup\footnotesize
+\noindent\rule{.22\linewidth}{.35pt}\par\smallskip
+\noindent\textit{Keywords.} Pinned distances, convex position, incidence geometry, stability.\par
+\noindent\textit{MSC 2020.} 52C10, 52A10, 05D99.\par
+\smallskip
+{\noindent\textit{Status.} The proposed proof applies only to sufficiently large orders and awaits independent expert review.\par}
+\endgroup
+\clearpage
+% --------------------------------------------------------------------------
+\subsection*{Reading the proof}
+The exact counting argument can be read first. Section~5 starts with a regular or alternating grid
+and asks what happens when even one vertex is removed or inserted. Sections~2--4 explain why such a
+grid is available in a hypothetical sequence of exceptions.
+
+\paragraph{Where the geometric restrictions enter.}
+In Section~2 there are two different obstacles to counting repetitions. Many targets may lie on
+algebraic curves, where the same relation can recur in many rows. Appendix~A bounds how often a curve
+can recur, and Appendix~C.1 forces recurrence if there are too many triples. On the remaining
+vertices a single entry may have many partners. Appendices~B and~C.2--C.3 control the entries
+themselves, with no restriction on where a partner lies.
+
+\paragraph{Where the argument becomes exact.}
+Appendix~D allows counts from separate circles to be added up to a small error. Section~4 then uses
+four consecutive points on the second circle to turn approximate agreement of centers into equality.
+The bounds in Section~5 retain their sign even when the number of edits stays bounded.
+All asymptotics refer to sequences with $n\to\infty$. Bounded complexity means bounded ambient
+dimension and uniformly bounded numbers and degrees of defining polynomials. Constants may depend on
+the specified bounds.
+
+\section{A gain in the absence of a large circle}\label{sec:gain}
+\begin{prop}\label{gain}
+If the maximum number $M$ of vertices on a circle is $o(n)$, then
+$\sum_p D_p\ge (43/85-o(1))n^2$.
+\end{prop}
+\subsection{Controlling triples with two concentrated entries}\label{sec:two}
+We construct a partition $V=U\sqcup W$ such that $W$ is sparse on bounded-degree curves as required
+in Appendix~C and
+\begin{equation}\label{two}
+ \#\{(p,z,x)\in V^3:z\ne x,\ |p-z|=|p-x|,\ 
+ |\{p,z,x\}\cap U|\ge2\}=o(n^2).
+\end{equation}
+Fix the degree $D$ required in Appendix~C. For two irreducible target curves of degree at most
+$D$, neither a line nor a circle, use the uniform analytic semialgebraic charts of
+Appendix~\ref{charts}. Even for coincident curves we remove the diagonal before decomposing
+the relation
+\[
+ |p-a(s)|=|p-b(t)|,\qquad a(s)\ne b(t).
+\]
+For fixed $p$ both fibers are bounded. We obtain indexed invertible branches $t=f_p(s)$.
+Exceptional points, branch endpoints and constant bisectors cost $O_D(n)$ records in total
+per curve pair, as shown in Appendix~\ref{charts}.
+
+\clearpage
+\paragraph{Why compare two rows?}
+Fix a branch index and two distinct pins $p,q$. Write $s$ for a common input and $t,t'$ for the
+outputs. Eliminating $s$ gives a curve in the output plane. Its \emph{carrier} is the irreducible
+algebraic curve containing this open graph. Two paths may give the same carrier even if all four pins
+differ. This is the multiplicity we must control.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small,line cap=round]
+\node (a) at (0,0) {$a(s)$};
+\node (b) at (3,.73) {$b(t)$};
+\node (c) at (3,-.73) {$b(t')$};
+\draw[ink,->,semithick] (a) -- node[above,sloped] {$f_p$} (b);
+\draw[ink,->,semithick] (a) -- node[below,sloped] {$f_q$} (c);
+\draw[rust,->,thick] (b) -- node[right=2pt] {$f_q\circ f_p^{-1}$} (c);
+\draw[hair] (6,-1)--(6,1);
+\begin{scope}[shift={(7,-.9)}]
+\draw[steel,->] (0,0)--(3.35,0) node[right] {$t$};
+\draw[steel,->] (0,0)--(0,2.04) node[above] {$t'$};
+\draw[rust,thick,domain=.16:2.94,smooth] plot(\x,{.22+.15*\x+.13*\x*\x});
+\foreach \u in {.38,1.1,1.63,2.13,2.58}{\fill[ink] (\u,{.22+.15*\u+.13*\u*\u}) circle[radius=2pt];}
+\node[rust] at (1.25,1.32) {$H$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\smallcapline{Figure 1.}{Each shared input supplies one point of $H$. The drawing represents a single
+branch. The algebraic curve can continue beyond the interval of common inputs.}
+
+By Lemma~\ref{carrier}, for fixed $H$ the first pins lie on an algebraic curve of degree
+at most $D_0(D)$ and each has boundedly many second pins. Take $D_0\ge D$. This bound is
+independent of the finite vertex set. We can therefore choose the following thresholds.
+
+To see why two degree bounds occur, consider a carrier produced by many pin pairs. Its
+first pins lie on a curve of degree at most $D_0$, even though both original target
+curves have degree at most $D$. We first count triples with a pin on such a heavily
+occupied curve. For the remaining pins we can bound directly how often a carrier recurs.
+We need uniform control of $D_0$ before either count.
+
+\paragraph{Two thresholds.}
+Let $\eta_0>0$ be the saving from Proposition~\ref{free} at degree $D_0$ (one pin curve and one
+target curve). Choose $0<\alpha<\min(1/8,\eta_0/4)$ and put
+\[
+ \beta=\max(n^{-\alpha},2M/n),\qquad \xi=\beta^{1/100}.
+\]
+Define $U_0$ by taking all vertices on irreducible curves of degree $\le D_0$ containing at least
+$\beta n$ vertices. Define $U$ similarly with $D,\xi n$. Neither list contains lines or circles,
+$U\subset U_0$, and $W=V\setminus U$ meets the sparsity requirement.
+\clearpage
+The two lists have sizes $O_{D_0}(1/\beta)$ and $O_D(1/\xi)$. Indeed, for $l$ curves of the
+first list let $r_v$ count those through $v$ and set $J=\sum_v r_v\ge l\beta n$. Then
+\[
+ J^2\le n\sum_v r_v^2=nJ+2n\sum_v\binom{r_v}2
+       \le nJ+O_{D_0}(nl^2).
+\]
+The last bound counts pairwise intersections by B\'ezout. Since $\beta^2n\to\infty$, the
+error is $o(J^2)$. The second list is similar. Proposition~\ref{free} thus bounds triples
+with the pin and a target in $U_0$ by $O_{D_0}(n^{2-\eta_0}\beta^{-2})$.
+
+\paragraph{From records to rows.}
+It remains to count pins outside $U_0$ with both targets in $U$. Fix an ordered curve pair,
+a chart pair and a branch index. Let $L$ count the surviving records, each with two
+distinct targets. If $L=0$ there is nothing to bound. Otherwise put $d=L/(2n^2)$.
+The branch is a partial injection in each row, so $L\le n^2$ and $0<d\le1/2$.
+Rows with fewer than $dn$ records contribute at most $dn^2$. The others contribute at least
+$dn^2$, hence number at least $dn$. Their target list, the union of the two sampled target
+sets, has size at most $n$. Every distance class on it has size $O_D(1)$ by B\'ezout.
+
+For $h$ selected rows let $I(p,q,r,s)$ count the grid points shared by the paths through $(p,q)$ and
+$(r,s)$, as in Appendix~C.1. Each path counts a grid point at most once by injectivity. For distinct
+carriers, B\'ezout gives $I\le B_D$ for a fixed constant $B_D$. Each of at most $h^2$ first paths has
+$O_D(\beta n)$ partners on its carrier. Indeed each irreducible component of the first-pin locus
+contains fewer than $\beta n$ pins outside $U_0$, and the second pin has bounded multiplicity. Each
+such coincidence costs at most $n$. Thus
+\[
+ \sum_{p\ne q,\ r\ne s} I(p,q,r,s)\le B_D h^4+O_D(h^2\beta n^2).
+\]
+Set $\tau=d^4/(640(B_D+1))$. If $\tau n$ is at least twice the class bound,
+Appendix~C.1 selects $h\gg_D d^{11}n/\log^2(2/d)$ rows, since $dn(d\tau)^2$
+is a constant multiple of $d^{11}n$. When $h\ge4/d$, the lower bound for the same sum is
+\[
+ \frac{d^4h^4}{320\tau}=2(B_D+1)h^4 .
+\]
+Subtracting the contribution of distinct carriers gives $h^2\ll_D\beta n^2$. If $h<4/d$, then
+$d^{12}n\ll_D\log^2(2/d)$. If the class bound fails, $d\ll_D n^{-1/4}$. Since $\log^2(2/d)\ll 1/d$
+and $\beta\ge n^{-\alpha}$, all cases give $d\ll_D\beta^{1/24}$. The number of curve pairs is
+$O_D(\xi^{-2})$. Including isolated records, the total in \eqref{two} is
+\[
+ O_{D_0}(n^{2-\eta_0}\beta^{-2}+n^2\beta^{1/24-2/100}+n\xi^{-2})=o(n^2).
+\]
+
+\clearpage
+\subsection{Directions and convex order}\label{sec:normal}
+Let $e_z$ be the outgoing unit edge in counterclockwise order and $\nu_z$ its left normal.
+Fix $0<\theta<\pi/10$. We claim that all but $o(n^2)$ partnered entries $(p,z)\in W\times W$
+satisfy
+\begin{equation}\label{normal}
+ \angle(p-z,\nu_z)<\theta .
+\end{equation}
+
+\paragraph{Selecting two arcs.}
+Suppose at least $\delta n^2$ entries violate \eqref{normal} along a subsequence, for fixed
+$\delta>0$. Partition directions into half-open bins of width at most $\theta/10$.
+Cut the cyclic vertex order into $b$ consecutive parts of size at most $\lceil n/b\rceil$.
+For each $z$ discard pins in its own part or in a part meeting more than one direction bin
+as seen from $z$. The rays from $z$ to successive vertices turn monotonically through at
+most $\pi$, so only $O_\theta(1)$ parts are discarded per $z$. Choose $b$ fixed and large
+enough that at least half the exceptions survive.
+
+Fix the two distinct parts and bins $I,J$ for $e_z,p-z$, respectively, retaining
+$\Omega_{\delta,\theta}(n^2)$ exceptions by pigeonholing. Let $Z,P$ be the participating
+targets and pins. For each $z\in Z$, the whole selected pin part is seen in $J$. Thus
+$p-z$ has direction in $J$ for \emph{every} $(p,z)\in P\times Z$.
+
+\paragraph{A common strict order.}
+Outgoing edge directions turn monotonically once around the polygon. If the run in $I$
+wraps across the cut in the target order, retain the piece with more exceptions and restrict
+$P,Z$ accordingly. For $z$ preceding $z'$ in $Z$, every edge between them has direction
+in $I$. The forward chord $z'-z$ does too, since it is their sum and $I$ has width less
+than $\pi$.
+
+Choose one retained exception $(p_0,z_0)$. The counterclockwise angle $\psi$ from
+$e_{z_0}$ to $p_0-z_0$ lies in $[0,\pi]$ by convexity and satisfies
+$|\psi-\pi/2|\ge\theta$. Every angle from $I$ to $J$ differs from $\psi$ by at most
+$2\theta/10$ modulo $2\pi$. All these angles therefore stay at least $4\theta/5$ from
+either zero of the cosine and have the same cosine sign. In particular the two dot products
+on the right of
+\[
+ |p-z'|^2-|p-z|^2=-(p-z)\cdot(z'-z)-(p-z')\cdot(z'-z)
+\]
+have the same strict sign, independent of $p,z,z'$. Reverse the target order if necessary.
+All pins now see a strictly increasing list. Along the pin arc a line changes sides at
+most twice after zeros are omitted. Lemma~\ref{monotone} bounds partnered entries by
+$o(n^2)$ even for partners outside $W$, a contradiction.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,line cap=round,line join=round]
+\foreach \offset/\ang/\sgn in {0/57/+,6.5/123/-}{
+\begin{scope}[shift={(\offset,0)}]
+\fill[sea!13] (0,0)--({\ang-3}:2.8) arc[start angle=\ang-3,end angle=\ang+3,radius=2.8]--cycle;
+\draw[sea] ({\ang-3}:2.8)--(0,0)--({\ang+3}:2.8);
+\draw[steel,dashed] (0,0)--(0,2.97) node[above] {$\nu$};
+\draw[ink,->] (-2.25,0)--(2.4,0) node[below] {$e$};
+\draw[rust,thick,->] (0,0)--(\ang:2.65);
+\node[rust] at (\ang:3.14) {$v$};
+\draw[ink] (.76,0) arc[start angle=0,end angle=\ang,radius=.76];
+\node[ink] at ({\ang/2}:1.1) {$\psi$};
+\node[steel] at (0,-.63) {$\operatorname{sgn}(v\cdot e)=\sgn$};
+\end{scope}}
+\end{tikzpicture}
+\smallcapline{Figure 2.}{The two possible signs, drawn in coordinates aligned with the
+forward chord $e$. The central ray $v$ represents the reference angle $\psi$. The shaded sector allows for the variation in \emph{both} bins.
+Both vectors to a pin stay on one side of $\nu$.}
+\end{minipage}
+\end{center}
+
+\clearpage
+\paragraph{Bounding the number of directed entries.}
+For unordered pairs of distinct points in $W$ let $c_{pz}\in\{0,1,2\}$ count retained directions. A
+retained entry $(p,z)$ places $p-z$ within $\theta$ of $\nu_z$. The vector $z-p$ lies in the inner
+half-plane at $p$, so the two normals differ by at least $\pi/2-\theta$. If both entries are
+retained, the two normals lie within $\theta$ of opposite vectors and differ by at least
+$\pi-2\theta$.
+
+Join $p,z$ if $c_{pz}>0$ and give the edge weight $c_{pz}$. For nonnegative vertex weights summing to
+one, we claim
+\[
+ \sum_{\{p,z\}}c_{pz}a_pa_z\le 1/2 .
+\]
+For two nonadjacent support vertices the expression is linear in their weights when their sum is
+fixed. Move their combined weight to the one of higher weighted degree. This does not decrease the
+expression and reduces the support until it is a clique.
+
+On this clique the double edges form a matching $\mathcal M$. Indeed, two double neighbors of a
+vertex would have normals within $4\theta<\pi/2-\theta$ of one another and could not be joined. The
+value on the clique is therefore
+\[
+ \frac{1-\sum_p a_p^2}{2}+\sum_{\{p,z\}\in\mathcal M}a_pa_z
+ \ \le\ \frac{1-\sum_p a_p^2}{2}
+        +\frac12\sum_{\{p,z\}\in\mathcal M}(a_p^2+a_z^2)\le\frac12 .
+\]
+Taking uniform weights on $W$ and restoring the discarded exceptions gives at most $|W|^2/2+o(n^2)$
+partnered entries there. The empty set satisfies this trivially.
+
+\subsection{Combining the counts}
+Write $S$ for the number of partnered entries, $T$ for ordered isosceles triples, $H$ for
+nonsingleton classes, $u=|U|/n$, $w=1-u$. By \eqref{two} and the two-pin bound on any bisector,
+\[
+ S/n^2\le A+o(1),\quad A=2uw+w^2/2,\qquad
+ T/n^2\le B+o(1),\quad B=2(1-u^2).
+\]
+For $S$, the bound allows both cross directions in full. For $T$ it removes pairs of targets in $U$
+and uses at most two pins on each remaining perpendicular bisector. Summing only over classes of size
+$j\ge2$ gives
+\[
+ S=\sum j,\qquad T+S=\sum j^2,\qquad S^2\le H(T+S).
+\]
+The loss is therefore bounded by
+\begin{equation}\label{loss}
+ n(n-1)-\sum_p D_p=S-H\le\frac{ST}{S+T},
+\end{equation}
+with value zero at the origin. The right side is increasing in each variable. Now $A=1/2+u-3u^2/2$
+has its maximum at $1/3$, whereas $B$ decreases. The table gives upper bounds. The larger loss
+fraction leaves $1-42/85=43/85$, proving Proposition~\ref{gain}.
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Range & $A$ & $B$ & $AB/(A+B)$\\
+\midrule
+$0\le u\le 1/4$ & $21/32$ & $2$ & $42/85$\\
+$1/4\le u\le1$ & $2/3$ & $15/8$ & $30/61$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Concentration on one or two circles}\label{sec:con}
+\begin{prop}\label{circles}
+We have $\sum D_p\ge(1/2-o(1))n^2$. If $\sum D_p\le(1/2+o(1))n^2$, then along a subsequence one
+circle contains $n-o(n)$ points or two circles each contain $n/2+o(n)$ points.
+\end{prop}
+\begin{proof}
+Proposition~\ref{separation} bounds the number of on-circle entries with an off-circle partner by
+$O(n^{2-\eta})$, $\eta=1/40970$, uniformly in the circle. Off-circle includes points in the open
+disk. Fix $0<\alpha<\eta$. Repeatedly remove all remaining points of a circle with at least
+$n^{1-\alpha}$ remaining vertices. Obtain disjoint groups $C_i$ of sizes $s_i n$,
+$i\le q\le n^\alpha$, and a remainder $R$ of size $tn$. Count targets by group in every row. In a
+fixed row, a length present in $j$ groups is counted $j$ times and must lose $j-1$ copies. Order the
+circular groups by removal time, putting $R$ last, and charge one copy to each of the first $j-1$
+groups containing it. Every charged entry has a witness among the later targets, all off its circle
+by construction. Applying Proposition~\ref{separation} once per circle costs $O(qn^{2-\eta})=o(n^2)$
+in total. This works even for intersecting circles.
+
+\paragraph{Within a circle.}
+Within $C_i$ the loss divided by $n^2$ is at most $\min(s_i/2,s_i^2)$ up to errors summing to $o(1)$.
+A noncentral pin sees at most two targets per class, with at most $s_i n$ additional cost for the
+center. Counting by classes gives at most $s_i n^2/2+O(s_i n)$ lost values. Counting by pairs instead
+gives at most $2\binom{s_i n}2$, since a pair has at most two pins and a class of size $j$ loses at
+most $\binom j2$ values. We take the better estimate separately for each circle.
+
+\paragraph{The residual set.}
+Let $S_R,T_R$ count partnered entries and triples using all pins but only targets in $R$,
+including the witness. Always $T_R\le 2|R|^2$ by the bisector bound. Pass to a subsequence
+on which $t$ converges. If its limit is positive, every circle contains at most
+$n^{1-\alpha}=o(|R|)$ residual points. The proof of Proposition~\ref{gain} gives at most
+$(2/3+o(1))|R|^2$ partnered entries with pins in $R$. Each of the $n-|R|$ other pins
+contributes at most $|R|$ entries to $S_R$. Thus
+\[
+ S_R/n^2\le (2/3)t^2+(1-t)t+o(1)=t-t^2/3+o(1).
+\]
+If $t\to0$, use only $S_R\le n|R|$. The same displayed bound follows since $t^2/3=o(1)$,
+even if all of $R$ lies on a circle. By \eqref{loss} the loss fraction for $R$ is at most
+$F(t)+o(1)$, where $F(t)=2t^2(1-t/3)/(1+5t/3)$. The total loss fraction is bounded by
+\[
+ F(t)+(1-t)/2-\sum_i s_i(1/2-s_i)_++o(1).
+\]
+\paragraph{Excluding intermediate proportions.}
+First consider a limit strictly between zero and one.
+For $0<t\le1/2$, $t/2-F(t)=t(1-t)(3-4t)/(6+10t)>0$. For $1/2\le t<1$, use $\sum s_i^2\le(1-t)^2$ and
+\[
+ 1/2-(1-t)^2-F(t)=(1-t)(6t^2+4t-3)/(6+10t)>0.
+\]
+When $t\to0$ the displayed loss bound is at most $1/2+o(1)$. If $t\to1$, apply Proposition~\ref{gain}
+inside $R$, as all other entries cost $o(n^2)$. Taking convergent subsequences proves the bound and
+forces $t=o(1)$ near equality, with $\sum_i s_i(1/2-s_i)_+=o(1)$. Each $s_i<1/3$ contributes at least
+$s_i/6$ to this sum, so all such groups together have $o(n)$ vertices. Every remaining group has
+$s_i\ge1/2-o(1)$. Since their proportions sum to $1-o(1)$, there is either one group of proportion
+$1-o(1)$ or a pair with both proportions $1/2+o(1)$.
+\end{proof}
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Recovering an exact angular grid}\label{sec:grid}
+\begin{prop}\label{grid}
+Under the near-equality hypothesis of Proposition~\ref{circles}, along a subsequence there is a model
+$G$ with $|G\triangle V|=o(n)$. It is regular or has even order $N$ with alternating radii $1,r$ at
+angular steps $\theta=2\pi/N$ after normalization, where $\cos\theta<r<1$.
+\end{prop}
+\paragraph{Reflections.}
+Keep the principal groups and omit from the pins at most two circle centers, leaving $P$. Write
+$b_{pi}=|C_i|-\mathbf1_{p\in C_i}$ and let $l_{pi}$ count singleton classes in that group. The count
+in the group is exactly $(b_{pi}+l_{pi})/2$. Thus
+\[
+ \sum_p D_p\ge n^2/2+\tfrac12\sum_{p\in P,i}l_{pi}-o(n^2).
+\]
+Here omitting the centers and the $o(n)$ nonprincipal targets costs $o(n^2)$ entries. Cross-group
+identifications cost another $o(n^2)$ by Proposition~\ref{separation}. It follows that
+$\sum l_{pi}=o(n^2)$. With $\eps=\sqrt{\sum l_{pi}/n^2}+n^{-1/2}$, all but $o(n)$ pins satisfy
+$l_{pi}\le\eps n$ simultaneously. For a principal circle write $E$ for its group of angles and $\phi$
+for the direction to a good pin from the center, where a good pin satisfies all the preceding
+singleton bounds. Each paired class is reflected in this diameter. Reinserting the pin when necessary
+adds a fixed point. Hence $|E\triangle(2\phi-E)|\le2\eps n$.
+
+\paragraph{Rotations.}
+There are $\Omega(n)$ distinct doubled directions by noncollinearity. Let $B$ be their difference set
+in $\R/(2\pi\Z)$. It is symmetric and contains zero. As composing the reflections
+$\theta\mapsto2\phi-\theta$ and $\theta\mapsto2\psi-\theta$ gives rotation by $2(\psi-\phi)$, the
+triangle inequality for symmetric differences gives $|E\triangle(E+d)|\le4\eps n$ for $d\in B$. For
+fixed $k$, each shift in $kB$ changes $E$ in at most $4k\eps n$ places. Summing $|E\cap(E+d)|$ over
+all differences gives $|E|^2$, so $|kB|\le|E|+o(n)$. More explicitly, the intersection at shift $d$
+has size at least $|E|-2k\eps n$, so
+\[
+ |kB|(|E|-2k\eps n)\le |E|^2.
+\]
+As at most two pins give any doubled direction, $|B|\ge(n-o(n))/2$. Thus $l=6$ gives $l|B|>2|E|$ for
+all large $n$. If an element of $\langle B\rangle$ had shortest word length at least $3l$, the
+partial sums at steps $0,3,\ldots,3(l-1)$ would have disjoint translates of $B$ (an intersection
+shortens the path). All these translates lie in $(3l+1)B$, a contradiction. Thus $H=\langle B\rangle$
+is a finite cyclic group of order $m=\Theta(n)$, $m\le|E|+o(n)$.
+
+For coset occupancies $f_j$, average over $H$. Each ordered pair in the same coset contributes
+exactly once, so
+\[
+ |E|-o(n)=\frac1m\sum_{d\in H}|E\cap(E+d)|=\frac1m\sum_j f_j^2.
+\]
+Here the first equality uses the word length bound uniformly over $H$. Since
+$\min(f,m-f)\le2f(1-f/m)$, filling majority cosets and emptying the rest changes $o(n)$ points. A
+nearly full coset has maximum gap at most $(o(n)+1)2\pi/m=o(1)$. These are exact angular locations.
+
+\clearpage\paragraph{Centers.}
+Normalize each principal circle separately. Its nearly full coset forces the hull to contain the
+concentric disk of radius $1-o(1)$. At each retained unit point $z$, any outward unit support normal
+$u$ satisfies $u\cdot z\ge1-o(1)$, so $|u-z|^2=2(1-u\cdot z)=o(1)$ uniformly. A vertex of modulus
+$\ge1+\delta$ for fixed $\delta>0$ would violate support at a nearby retained direction. Thus the
+hull is inside the disk of radius $1+o(1)$. Comparing diameters and disk inclusions for two circles
+gives radius ratio $1+o(1)$ and normalized center separation $o(1)$. Each center is interior and each
+oriented ray contains at most one vertex.
+
+\paragraph{Two angular cosets.}
+All good directions lie in the inverse image under doubling of one $H$-coset, an exact $2m$-grid.
+Hence $2m\ge n-o(n)$. Every majority coset contains a good point, since it contains $\Theta(n)$
+retained points. Such a coset lies entirely in the grid, because shifting an angle by a member of $H$
+changes its double by a member of $H$. There are just two available cosets. For one circle, either
+one or both give a regular polygon. For two circles each $m=n/2+o(n)$, since $n-o(n)\le 2m$ and
+$m\le |E|+o(n)$. Each group nearly fills one coset in its own coordinates. Seen from the first
+center, only $o(n)$ rays are free in the first coset. Ray uniqueness forces the second group to fill
+the other coset up to $o(n)$ edits.
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=1.43cm,y=1.43cm,font=\small]
+\foreach \off/\k in {0/0,2.96/1,5.92/2}{
+\begin{scope}[shift={(\off,0)}]
+\draw[hair] (0,0) circle[radius=1];
+\foreach \i in {0,...,15}{
+\pgfmathtruncatemacro{\v}{mod(\i,2)}
+\coordinate (a) at ({90+22.5*\i}:1);
+\ifnum\k=2
+  \ifnum\v=0 \fill[ink] (a) circle[radius=2.4pt];
+  \else \filldraw[white,draw=sea,line width=1pt] (a) circle[radius=2.4pt];\fi
+\else
+  \ifnum\v=\k
+  \ifnum\k=0 \fill[ink] (a) circle[radius=2.4pt];
+  \else \filldraw[white,draw=sea,line width=1pt] (a) circle[radius=2.4pt];\fi
+  \else \fill[hair] (a) circle[radius=.9pt];\fi
+\fi}
+\end{scope}}
+\node[ink] at (0,-1.34) {$\phi+H$};
+\node[ink] at (2.96,-1.34) {$\phi+\pi/m+H$};
+\node[ink] at (5.92,-1.34) {Full $2m$-grid};
+\end{tikzpicture}
+\smallcapline{Figure 3.}{Directions only, illustrated with $m=8$. Doubling sends the union onto
+$2\phi+H$. The marked directions specify no radii. The centers still have to be identified.}
+\end{minipage}
+\end{center}
+
+\paragraph{Coincidence of centers.}
+Take four consecutive points \emph{in the cyclic subsequence of the second group} which are equally
+spaced in direction from both centers. Indeed the two cyclic orders agree by interiority. Each
+deletion or insertion spoils only boundedly many adjacencies in each order, so $o(n)$ bad gaps cannot
+meet every run of three gaps. The two angular steps need not coincide. With the first center at zero
+write $z_j=b+Rw_j$, $w_{j+1}=e^{\ii a}w_j$, $|w_j|=1$. At either middle index the ratio
+\[
+ \frac{z_{j-1}z_{j+1}}{z_j^2}=1-2(1-\cos a)\frac{v}{(1+v)^2},\qquad v=b/(Rw_j)
+\]
+is real because the arguments of the three $z$'s are in arithmetic progression. No equality of the
+two angular steps was used. Multiplying numerator and denominator by $(1+\bar v)^2$ gives
+\[
+     \Im\frac{v}{(1+v)^2}=\frac{(1-|v|^2)\Im v}{|1+v|^4}.
+\] Since $|b|<R$, reality gives $\Im(b/w_j)=0$ at both indices. A nonzero vector $b$ cannot be parallel to both $w_1$ and $w_2$. Thus $b=0$.
+
+Assign the actual radii to the two cosets of the first grid. Only $o(n)$ positions are missing, so a
+retained outer--inner--outer triple exists. If $r\le\cos\theta$ its middle point belongs to the
+closed triangle of the origin and the outer neighbors, contradicting extremality. This proves
+Proposition~\ref{grid}.
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Exact counts and the cost of edits}\label{sec:edits}
+Put $h=|G\setminus V|$, $a=|V\setminus G|$, $N=|G|$, so $n=N-h+a$, $h+a=o(n)$. We prove
+\begin{equation}\label{edit}
+ \Delta(V)\ge(1/2-o(1))n(h+a).
+\end{equation}
+\begin{lem}\label{cos}
+On two translates of the angular mesh $2\pi/N$, each restricted to one revolution, the equation
+$\cos v=A+B\cos u$ has $O(N^{2/3})$ pairs for $B>0$, $(A,B)\ne(0,1)$, uniformly.
+\end{lem}
+\begin{proof}
+Split at sine zeros, counting endpoints separately. On each monotone branch the second derivative is
+\[
+ v''=\frac{B}{\sin^3v}\big[-AB+(1-A^2-B^2)\cos u-AB\cos^2u\big].
+\]
+The polynomial is nonzero, so boundedly many strictly convex or concave pieces suffice. Translate and
+scale to the integer lattice. Consecutive chord vectors are distinct by strict slope monotonicity.
+Their total coordinate variation is $O(N)$, so there are $O(L^2+N/L)$ vectors by splitting at length
+$L=N^{1/3}$.
+\end{proof}
+\paragraph{Full rows.}
+A single ring gives $\lfloor N/2\rfloor$ in every row, with equality in the sum precisely for odd
+$N$. For two rings put $m=N/2$, $C=\cos\theta$. At pin radius $s$ the squared distances to step $j$
+in either direction are
+\[
+ d_j^2=s^2+r_j^2-2sr_j\cos(j\theta),\qquad 0\le j\le m,
+\]
+with $r_j$ the target radius. For large $N$ the first $m$ terms increase strictly. In an
+inner-to-outer transition,
+$r\cos(j\theta)-\cos((j+1)\theta)$ is $r-C>0$ at zero and at least $\sin^2\theta-(1-C)>0$ otherwise.
+For an outer-to-inner transition we need
+$2s(\cos(j\theta)-r\cos((j+1)\theta))>1-r^2$.
+At zero $1-rC>1-r^2$. For $1\le j\le m-2$ the bracket equals
+\[
+ (C-r)\cos((j+1)\theta)+\sin((j+1)\theta)\sin\theta .
+\]
+For nonpositive cosine this is at least $\sin^2\theta>1-r^2$. Otherwise it is at least
+$2C\sin^2\theta-(1-C)>\sin^2\theta$ for large $N$, since $(2C-1)(1+C)>1$. Also $2s>1$.
+
+There remains the comparison of $d_m$ with $d_{m-1}$. If the last target is outer, the squared
+difference is $1-r^2+2s(1-rC)>0$. Only the half of the rows ending on the inner ring can lose one
+distance. Since $d_m>d_{m-2}$ by equal target radii, equality in the sum requires and suffices for
+$d_m=d_{m-1}$ in every such row, equivalently
+\[
+ (s+r)^2=s^2+1+2sC.
+\]
+Indeed, each row starts with $m$ candidate lengths, and the required average is $m-1/2$. We must lose
+one in exactly $N/2$ rows. The last step has even parity when $m$ is even, so it ends on the pin's
+own ring. When $m$ is odd it ends on the other ring. Thus the equations are
+\[
+ \begin{array}{lll}
+ m\ \text{even}: & s=r, &3r^2-2Cr-1=0,\\
+ m\ \text{odd}: & s=1, & (1+r)^2=2+2C .
+ \end{array}
+\]
+Both left sides after subtraction are negative at $C$, positive at $1$, and strictly increasing
+between them. The respective unique roots in $(C,1)$ are those of Theorem~\ref{main}. Each point
+uniquely maximizes its radial projection since $r>C$, proving strict convexity.
+
+\paragraph{Deletions.}
+Let $K=G\cap V$, $k=N-h=n-a$, $X=V\setminus G$. Since each discarded row contributes at most $N/2$,
+$\sum_{p\in K}D_p(G)\ge k(N-1)/2-O(h)$. A step disappears only if all its targets disappear. An
+antipodal hole costs at most one pin. Two holes with indices $i,j$ at a symmetric step about pin
+index $u$ give $2u\equiv i+j\pmod N$, hence at most two pins. The total number of missing steps at
+surviving pins is at most $h+2\binom h2$. This upper bound still works for coincident step lengths.
+Thus
+\[
+ \sum_{p\in K}D_p(K)\ge k(N-1)/2-O(h+h^2).
+\]
+\paragraph{Insertions as targets.}
+For $x\in X$ of polar coordinates $(b,\phi)$ we have $b>0$ by interiority. A grid pin of radius $s$
+and angle $u_p$ sees $x$ at the distance of a grid target of radius $R$ and angle $u_z$ only if
+\[
+ \cos(u_z-u_p)=\frac{R^2-b^2}{2sR}+\frac bR\cos(\phi-u_p).
+\]
+If $b\ne R$, Lemma~\ref{cos} gives $O(N^{2/3})$ pins because an angular pair recovers the indices
+modulo a revolution. If $b=R$, then $\phi=u_z$ or $2u_p-u_z$ modulo $2\pi$, both grid positions of
+radius $R$ by parity, impossible. Collisions among new targets cost at most $2\binom a2$ by
+noncollinearity. Thus
+\[
+ \sum_{p\in K}D_p(V)\ge k(N-1)/2+ka-O(h+h^2+aN^{2/3}+a^2).
+\]
+\paragraph{Insertions as pins.}
+The common center is interior to the hull of $V$, so the new pin $x$ differs from it.
+Each circle about $x$ meets any one grid ring in at most two points. For a single ring
+this gives $D_x(K)\ge k/2$ directly. For two rings, the two counts before merging sum
+to at least $k/2$. An overlap between distinct radii $R,R'$ requires
+\[
+ \cos(u_{z'}-\phi)=\frac{(R')^2-R^2}{2bR'}+\frac R{R'}\cos(u_z-\phi).
+\]
+Here $R/R'\ne1$, so Lemma~\ref{cos} bounds the loss by $O(N^{2/3})$ per new pin.
+Adding the two pin contributions and subtracting $\binom n2$ gives
+\[
+ \Delta(V)\ge k(h+a)/2-a(a-1)/2-O(h+h^2+aN^{2/3}+a^2),
+\]
+where the main terms follow from
+\[
+ \frac{k(N-1)}2+ka+\frac{ak}2-\binom{k+a}2
+   =\frac{k(h+a)}2-\frac{a(a-1)}2 .
+\]
+For $h+a>0$ the ratio of all error terms to $n(h+a)$ is $O((1+h+a)/n+n^{-1/3})=o(1)$. This division
+is valid even for a single edit. If $h=a=0$, the full-row calculation applies directly. This proves
+\eqref{edit}.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+An unbounded sequence violating the bound or its equality classification would have $\Delta\le0$.
+Propositions~\ref{circles} and \ref{grid} supply a subsequence with exact models. Positive edit
+counts are eventually impossible by \eqref{edit}. The full-row calculation excludes every remaining
+violation and verifies attainability. This subsequence argument supplies no numerical $n_0$.
+\end{proof}
+\clearpage
+\section{Many vertices with distinct distances}\label{sec:many}
+The average gives a single vertex in Corollary~\ref{pinned}. The same structural
+argument also controls how widely the gain over the sum bound is distributed.
+
+\begin{cor}\label{many}
+There is an absolute constant $c>0$ such that, for every sufficiently large $n$,
+at least $cn$ vertices $p$ satisfy
+\[
+ D_p\ \ge\ \left\lceil\frac{n-1}{2}+c\,\frac{\Delta(V)}{n}\right\rceil .
+\]
+\end{cor}
+\begin{proof}
+Write $b=(n-1)/2$ and $\Delta=\Delta(V)$. Suppose the assertion fails. For
+each $j\ge2$ take an example with $n\ge j$ and fewer than $n/j$ vertices
+meeting the bound for $c=1/j$. The exceptional high rows contribute at most
+$nb/j$ to $\sum_p(D_p-b)$, and all other rows contribute at most $\Delta/j$.
+Thus
+\[
+ 0\le\Delta\le nb/j+\Delta/j=o(n^2)
+\]
+for large $j$, by Theorem~\ref{main} and $\Delta\le nb$. Pass to a subsequence
+as in Proposition~\ref{grid}, and retain the notation of Section~\ref{sec:edits}.
+Put $t=h+a=o(n)$.
+
+\paragraph{Which rows survive?}
+At least $N/2$ grid pins have $D_p(G)=\lfloor N/2\rfloor$ by the full-row
+calculation. For $t=0$ these rows suffice: in odd order $\Delta=0$, and in
+even order $\Delta\le n/2$ and they have $D_p=b+1/2$. We may therefore take $t>0$.
+
+For each surviving pin of this kind let $e_p$ count lengths lost on deletion
+and $f_p$ count inserted targets that fail to add a length when inserted in
+a fixed order. The deletion and insertion counts in Section~\ref{sec:edits} give
+\[
+ \sum_p(e_p+f_p)\le h^2+O(aN^{2/3})+a(a-1)=o(nt).
+\]
+Here the last term counts collisions between inserted targets, with at most
+two pins per pair. The estimate holds even if $t$ is bounded. Consequently
+all but $o(n)$ of these pins lose at most $t/4$ in this count. For them
+\[
+ D_p\ge\lfloor N/2\rfloor+a-t/4
+ \ge (N-1)/2+a-t/4=b+t/4.
+\]
+
+\paragraph{How large can the mean gain be?}
+Every retained pin has $D_p\le N/2+a$, and every inserted pin has $D_p\le n-1$.
+Hence $\Delta\le k(t+1)/2+ab\le3nt/2$. The preceding rows, at least
+$n/2-o(n)$ in number, all satisfy $D_p\ge b+\Delta/(6n)$. Integrality gives the
+ceiling, contradicting the choice of examples for large $j$.
+\end{proof}
+\noindent
+The fraction $1/6$ in the last step applies along the grid subsequence.
+The argument does not specify a universal value for $c$.
+
+\paragraph{A stronger conclusion.}
+Theorem~\ref{F:many} in Appendix~\ref{sec:pairs} also bounds the number of unordered
+equal-distance pairs at the same vertices. Its proof uses the grid estimates above.
+The proofs of Theorem~\ref{main} and Corollary~\ref{many} do not depend on that appendix.
+
+\appendix
+\clearpage
+% --------------------------------------------------------------------------
+\section{Angles and algebraic curves}\label{sec:A}
+\subsection{A prescribed rotation at each point}
+Identify the plane with $\C$. If no three of $n$ points are collinear, assigning one unit complex
+number to each pin $p$ gives only $o(n^2)$ triples with $(y-p)/(x-p)$ equal to the assigned number,
+$x\ne y$. The same holds for assignments at $x$ or $y$, uniformly over all assignments.
+
+\paragraph{Small additive energy.}
+For finite $A,B\subset\C$ write $E(A,B)$ for the number of solutions of $a-b=a'-b'$ with $a,a'\in A$,
+$b,b'\in B$, and set $E(A)=E(A,A)$. Regrouping by $a-a'=b-b'$ and applying Cauchy--Schwarz gives
+$E(A,B)^2\le E(A)E(B)$. Reflections and nonzero complex dilations preserve $E(A)$.
+
+We first show $E(V)=o(n^3)$. Otherwise the energy form of Balog--Szemer\'edi--Gowers \cite{rs} gives
+$|U|\gg n$ in $V$ with $|U-U|\ll |U|$, with constants for a fixed positive lower bound on $E(V)/n^3$.
+Pl\"unnecke--Ruzsa gives $q=|2U-2U|\ll |U|$. Torsion-free modeling \cite[Lemma 11.2]{sand} embeds at
+least half of $U$ by a Freiman $2$-isomorphism into $\Z/q\Z$. Integer representatives have positive
+density, hence contain a nontrivial three-term progression \cite[Theorem 1.2]{km}. Pulling back
+contradicts noncollinearity.
+
+\paragraph{Encoding the assignment.} Ignore angle factor $1$. For assignments at $p$ and $x$
+respectively use the complex affine maps
+\[
+ g_p(z)=\lambda_p z+(1-\lambda_p)p,\qquad
+ g_x(z)=(1-\lambda_x)z+\lambda_x x.
+\]
+Each family separately has distinct fixed points. Interchanging targets inverts the factor. Fix
+$\alpha>0$, let $r(g)=|V\cap g(V)|$ and retain $S=\{g:r(g)\ge\alpha n\}$ of size $s$. In parameter
+space $(a,b)$ for $az+b$, let $m$ be the maximum occupancy at fixed slope and $M_*$ the maximum on
+any complex line. At the maximizing slope,
+$m\alpha^2n^2\le E(V,aV)\le E(V)$ by Cauchy--Schwarz on difference frequencies. A nonvertical line
+specifies $g(u)=v$. For $u=v$ there is at most one map. Otherwise the first family has fixed points
+on a bisector. In the second family $g(z)=v+(1-\lambda_x)(z-u)$, so for each $z\ne u$ distinct maps
+give distinct images on the circle of center $v+z-u$ and radius $|z-u|$. Different inputs give
+different circles. Their incidences with $V$ total $O(n^{3/2})$ by counting pairs of circles through
+each point and applying Cauchy--Schwarz. Each map gives at least $\alpha n-1$ incidences. Hence
+$m,M_*=o(n)$.
+
+\paragraph{Rich quotients.} Let $w(h)$ count representations $h=(g')^{-1}g$ from $S^2$. For $z\in V$
+let $d_z$ count maps of $S$ hitting $z$ from $V$. Each ordered pair of hits provides a match for the
+corresponding quotient, so
+\[
+ \sum_h w(h)r(h)\ge\sum_z d_z^2\ge (\alpha ns)^2/n.
+\] At least half comes from $r(h)\ge\alpha^2 n/2$. The complex incidence theorem \cite{toth} on $V\times V$ gives $O(n^4/t^3+n^2/t)$ maps with $r\ge t$ for large $t$, hence $\sum r^2\ll n^3/\alpha^2$ on the retained part by dyadic summation. By Cauchy--Schwarz and \cite[Theorem 2.1]{aff},
+\[
+ \alpha^6s^4/n\ll\sum w^2\ll m^{1/2}s^{5/2}+M_*s^2 .
+\]
+Thus $s=o(n)$ for each fixed $\alpha$. The omitted contribution is at most $\alpha n^2$. Let $\alpha$
+decrease to zero.
+
+\subsection{Exclusion of additive parametrizations}
+\begin{lem}\label{rigid}
+For nonconstant real analytic planar arcs $p,x,y$, suppose $p$ and at least one target arc contain no
+open segment of a line or circle. On no open rectangle can one have
+\begin{equation}\label{translate}
+ |x(u)-p(t)|^2=|y(u+t)-p(t)|^2.
+\end{equation}
+\end{lem}
+\begin{proof}
+We first reduce the identity to one involving finitely many frequencies.
+Shift origins to an interior point. Put $A=(|x|^2,x_1,x_2)$, $B=(|y|^2,y_1,y_2)$,
+$c(t)=(1,-2p_1,-2p_2)$ and $D=d/du$. In analytic germs at zero, formally in $t$, $c(t)A=c(t)e^{tD}B$.
+Localize the $\C[D]$-module generated by the six entries to $\C(z)$, with $D$ acting by $z$. In each
+basis coordinate clear the six denominators once. Then
+\[
+ \sum_i c_i(t)a_i(z)=e^{tz}\sum_i c_i(t)b_i(z),\qquad a_i,b_i\in\C[z].
+\]
+This holds coefficientwise and hence for every $z$ throughout the common convergence interval of the
+$c_i$. At fixed small nonzero $t$ both polynomials vanish, since $e^{tz}$ is not rational in $z$. The
+$c(t)$ span dimension three by noncollinearity of the arc. All localized generators vanish, so each
+is killed by a nonzero constant-coefficient differential operator. Each component therefore solves a
+linear ordinary differential equation with constant coefficients. Thus the complex coordinates of
+$x,y$ are exponential polynomials.
+
+Write a complex coordinate as a finite sum of $P_\lambda(u)e^{\lambda u}$. For fixed $t$ the
+coefficients of each power of $u$ at each exponent in \eqref{translate} agree, by linear independence
+of exponential monomials. If the largest real part is $a>0$, take the largest degree $j$ at that real
+part. In the squared norms only products of two such top terms can contribute at degree $2j$ and
+exponent $2a$. To have zero imaginary frequency the two terms must have identical exponents. Thus,
+for the respective leading coefficients $c_\lambda,d_\lambda$ (using zeros for missing terms),
+\[
+ \sum_{\Re\lambda=a}|c_\lambda|^2
+   =e^{2at}\sum_{\Re\lambda=a}|d_\lambda|^2 .
+\]
+At least one side is positive, a contradiction as $t$ varies. Replacing $(u,t)$ by $(-u,-t)$ excludes
+negative real parts.
+
+\paragraph{Removing the polynomial factors.} For purely imaginary exponents and largest degree $j>0$,
+the leading sums satisfy $|H_x(u)|^2=|H_y(u+t)|^2=R^2>0$. Indeed, the leading equality holds for
+independently varying $u$ and $u+t$. If a leading sum had two extreme frequencies, the coefficient at
+their positive difference in its squared modulus would be the product of two nonzero coefficients,
+one conjugated. Thus each has a single frequency. For $j\ge2$, at degree $2j-1$ the zero frequency
+has an unmatched $2jR^2t$, since the pin terms have degree at most $j$. For $j=1$ write $x=uH_x+J_x$
+and similarly for $y$. Then
+\[
+ \Re\big(\overline{H_x(u)}(J_x(u)-p(t))\big)
+ =R^2t+\Re\big(\overline{H_y(u+t)}(J_y(u+t)-p(t))\big).
+\]
+Here $J_x,J_y$ are trigonometric polynomials. If both leading frequencies are nonzero the constant
+frequency again contradicts this. If just one is nonzero, comparison at its absolute frequency makes
+a nonconstant affine function of $p$ or $\bar p$ have constant modulus. Indeed only one side has a
+pin term at that frequency, and translation on the other side merely multiplies its fixed coefficient
+by a unit complex number. This confines the pin to a circle or a point. If both are zero, every
+nonconstant frequency of each projection onto its leading vector vanishes by the varying phase. The
+perpendicular real trigonometric parts cannot have positive maximum frequency $b$ either. At degree
+zero and frequency $2b$ their squares give constants differing by a factor $e^{2\ii bt}$, at least
+one nonzero. This would leave two lines.
+
+\paragraph{The extreme frequencies.}
+Only finite trigonometric sums remain. At frequency zero the difference of the squared distances is
+affine in the pin. Its linear part is $-2$ times the difference of the constant vectors. Since the
+pin arc lies on no line, these vectors agree. Translate the common vector away. Let $M$ be the
+largest absolute frequency. Neither spectral width can exceed $M$, by comparison of the largest width
+in the squared norms. A side attaining $M$ thus has frequencies of one sign and width strictly less
+than $M$. At frequency $M$ this side now has only a pin term. If the other side misses $M$ in
+absolute value, its only possible term is a constant times $e^{\ii Mt}$, forcing $|p|$ constant. If
+the two sides attain $M$ with the same sign, their pin terms are proportional to the same $p$ or
+$\bar p$, forcing $e^{\ii Mt}$ constant on an open interval. Conjugating if necessary, write
+$x=\sum_{s>0}a_s e^{\ii su}$, $y=\sum_{s>0}b_s e^{-\ii su}$. For positive-frequency coefficients
+$A_s,B_s$ of the squared norms,
+\[
+ A_s-a_s\bar p=e^{\ii st}(B_s-\bar b_s p).
+\]
+\paragraph{The rotating lines.}
+The difference of squared moduli has form $\alpha|p|^2+2\Re(\beta p)+\gamma$. Its zero set contains
+the pin arc. A nonzero polynomial of this form could vanish only on a circle, a point or a line, or
+nowhere. Hence the polynomial vanishes identically. Thus $|a_s|=|b_s|$. If zero then $A_s=B_s=0$ by
+phase variation. Otherwise the two affine expressions have a common zero $q_s$ and $p(t)$ lies on a
+line through $q_s$ of direction $\phi_s-st/2$ modulo $\pi$. Explicitly, evaluation at the zero of the
+left side gives
+\[
+ q_s=\overline{A_s/a_s}=B_s/\bar b_s,\qquad
+ a_s\overline{(p-q_s)}=e^{\ii st}\bar b_s(p-q_s).
+\]
+Taking arguments yields the asserted line, with $\phi_s$ independent of $t$. We have $q_M=0$, and
+$q_r\ne0$ for every smaller frequency present, since two origin lines of different speeds would force
+$p=0$.
+
+A single frequency gives two circles. Otherwise let $b<M$ be the minimum. Then
+$A_{M-b}=a_M\bar a_b\ne0$, so $M-b$ occurs. Substitution of $p=R(t)e^{\ii(\phi_M-Mt/2)}$ with signed
+real $R(t)$ gives
+\[
+ R(t)\sin(\alpha_r-(M-r)t/2)=|q_r|\sin(\beta_r+rt/2).
+\]
+Here $\alpha_r=\phi_M-\phi_r$ and $\beta_r=\arg q_r-\phi_r$. If $b\ne M-b$, eliminate $R$ between $b$
+and $M-b$. On one side are two sines with absolute frequency $b/2$ and on the other two with absolute
+frequency $(M-b)/2$. Each product has a nonzero coefficient at twice its individual frequency because
+both amplitudes are nonzero. Thus $M=2b$. No intermediate frequency can occur since $A_r=0$ above the
+width $b$, forcing $q_r=0$. Shift the input origins for $x$ and $y$ independently, adjusting $t$ by
+the difference of the shifts. This preserves \eqref{translate} on a translated rectangle. Since the
+moduli agree, we may thus arrange $a_b=b_b>0$. Now $A_b=a_{2b}\bar a_b$ and $B_b=b_b\bar b_{2b}$. The
+common zero at $b$ gives $a_{2b}=b_{2b}=B\ne0$. With $w=e^{\ii bt}$,
+$B\bar p=w^2\bar Bp$ and $B-\bar p=w(\bar B-p)$. Substitute $\bar p=B-w\bar B+wp$ in the first
+identity. Rearrangement gives
+\[
+           (B-w\bar B)(B+wp)=0 .
+\]
+The first factor cannot vanish on an interval, so $p=-B/w$ on an open subinterval. This confines $p$
+to a circle, the last contradiction.
+\end{proof}
+
+\clearpage\subsection{Triples on three curves}\label{threecurves}
+We need a bound when all three entries of a triple are constrained to curves. For three sets of size
+at most $n$ on real algebraic curves of degree at most $d$, count triples $(p,x,y)$ with
+$|p-x|=|p-y|$ and $x\ne y$. If the pin curve and one target curve have no line or circle component,
+the count is $O_d(n^{11/6})$. The third curve may contain lines or circles.
+
+\paragraph{Passing to a surface.}
+Decompose the curves into irreducible components and then into injective analytic semialgebraic
+charts, leaving boundedly many exceptional points. We use uniform semialgebraic decomposition and
+elimination, with coefficients treated as parameters \cite{coste}. A pin at the center of a circular
+third component costs $O_d(n)$ and is removed. In every remaining two-coordinate fiber the last point
+lies on a circle about the pin or on the bisector of distinct targets. B\'ezout bounds all these
+fibers. Fixing even one exceptional chart point consequently costs $O_d(n)$.
+
+In three chart parameters the relation has empty interior by these fiber bounds. A formula without
+quantifiers for it uses boundedly many polynomials of bounded degree. At every solution some nonzero
+test polynomial must vanish, since otherwise all signs persist in a neighborhood. Split their zero
+sets into irreducible factors. Strata of dimension at most one contribute $O_d(n)$ by subdividing
+into arcs injective in one coordinate and isolated points.
+
+\paragraph{The additive alternative.}
+On any factor supporting a two-dimensional piece, choose a relatively open smooth patch in the
+relation, away from the other factors. A real irreducible factor with such a patch is absolutely
+irreducible, since distinct conjugate factors would intersect in dimension at most one. All three
+variables occur by the finite fibers. Apply Raz, Sharir and de Zeeuw \cite[Theorems 1.1 and 1.3]{rsz}
+to this factor. Unless its grid count is $O_d(n^{11/6})$, on a smaller patch its equation is a sum of
+three separately invertible real analytic functions, one in each parameter, equal to zero. We can
+choose this patch inside the relation because the exceptional locus has dimension at most one. Using
+these functions as local parameters and changing signs expresses the last parameter as $u+t$. This is
+exactly \eqref{translate}, excluded by Lemma~\ref{rigid}.
+
+\subsection{Compositions with one free planar label}\label{charts}
+Let $a(s),b(t)$ be injective analytic semialgebraic charts as in
+Appendix~\ref{threecurves} on irreducible curves of degree at most $d$, neither a line
+nor a circle. We require the chart graphs, the indexed branch families below and all their
+domains to have semialgebraic complexity bounded in terms of $d$ alone. The number of
+charts and indices is subject to the same restriction. These choices precede the selection
+of any finite samples.
+
+\paragraph{Choosing the parameters.}
+Apply cylindrical decomposition with the curve coefficients first, using the projection
+and cell decomposition results in \cite[Theorems 1.1 and 1.3 and the discussion of
+cylindrical decomposition]{coste}. On each one-dimensional piece use one coordinate as
+parameter, splitting at singularities and critical points of the projection. For example,
+away from zeros of $P_y$ on $P(x,y)=0$, the implicit function theorem gives analytic
+graphs over $x$. The common zeros of $P,P_y$ are bounded in number by B\'ezout, since
+the irreducible curve is not a vertical line. This gives finitely many graph descriptions
+for the whole family at a fixed degree. Specializing the coefficients preserves the
+complexity bound. An arbitrary analytic change of parameter need not preserve it.
+
+Use a free planar label $u$ in either of the following equations $G(u,s,t)=0$.
+\begin{align*}
+ \text{Target (T)}\qquad&G=|u-a(s)|^2-|b(t)-a(s)|^2, \qquad u\ne b(t),\\
+ \text{Pin (P)}\qquad&G=|u-a(s)|^2-|u-b(t)|^2, \qquad a(s)\ne b(t).
+\end{align*}
+\paragraph{Indexing the branches.}
+Impose the displayed target exclusions before decomposition. For fixed $u$, fixing one
+parameter leaves only boundedly many values of the other. In (P) intersect the other
+curve with a circle centered at $u$. In (T) use a circle about $a(s)$ when $s$ is fixed,
+and the bisector of $u,b(t)$ when $t$ is fixed. If $u=b(t)$ there is no admissible record.
+
+Decompose with the coefficients and $u$ first, then $s$, then $t$. Finite fibers leave
+isolated records and graphs $t=f_u(s)$ on open intervals. Refine into analytic cells.
+No branch is constant by the reverse fiber bound. The zeros of its derivative are discrete
+and semialgebraic, hence finite, uniformly by decomposition with the same parameters.
+Cutting there gives analytic diffeomorphisms onto their images. Index each resulting family
+by its cell. Each index has at most one input interval at a fixed label, and the domains
+and graphs have the required uniform descriptions. Endpoints and isolated records cost
+$O_d(1)$ per label.
+
+\paragraph{Exceptional chart points.}
+For sets of size at most $n$, the boundedly many omitted chart points cost $O_d(n)$
+records in all. In (P), fix the exceptional target and each pin in turn, and intersect
+the other target curve with the resulting circle. In (T), an exceptional pin is handled
+by fixing each free target and intersecting the constrained target curve with a circle.
+For an exceptional constrained target, each distinct free target gives a bisector meeting
+the pin curve in $O_d(1)$ points.
+
+\paragraph{Constant bisectors.}
+In (P) discard branches along which the bisector is constant. Each such line reflects one curve onto
+the other, since an open arc is reflected and irreducibility extends the identity. Infinitely many
+axes would, on composing with one fixed reflection, give infinitely many orientation-preserving
+symmetries of the first curve. This is a semialgebraic group, so it would contain a nonconstant
+smooth arc, with nonzero derivative at the identity after translation and restriction. Its
+infinitesimal field is a nonzero translation or rotation tangent to the smooth curve. Away from a
+possible fixed point, its integral curves are lines or circles, a contradiction. Thus there are
+boundedly many axes by uniform finiteness. Each contains at most two pins of $V$, costing $O_d(n)$
+records in all.
+
+\begin{lem}[Multiplicity of a composition]\label{carrier}
+Use the uniform charts and indexed branches of Appendix~\ref{charts}, with constant
+bisectors removed in (P). Fix either role and one branch index. For distinct $u,u'$ with common open input interval, the graph
+\[
+   \big\{(f_u(s),f_{u'}(s)):s\text{ in the common interval}\big\}
+\]
+lies on a unique irreducible algebraic curve $H$ of bounded degree. For fixed $H$, its producing
+pairs have bounded fibers under both projections, and the first labels lie on an algebraic curve of
+bounded degree. The bounds depend only on $d$.
+\end{lem}
+\begin{proof}
+Elimination places the graph on a finite union of curves of bounded degree, as in
+Appendix~\ref{threecurves}. The parameter interval is connected. A finite product of analytic
+functions that vanishes identically has an identically vanishing factor. An infinite arc cannot lie
+on distinct irreducible curves, giving uniqueness.
+
+\paragraph{One branch on a rectangle.}
+For fixed $H$, let $\mathcal P_H$ consist of the pairs $u\ne u'$ producing $H$ on an open interval.
+This is a semialgebraic condition of bounded complexity, including the quantifier over intervals.
+Outside finitely many singularities and critical values of the two projections, $H$ has finitely many
+local graphs $t'=h(t)$ with $h$ analytically invertible. Neither projection is constant. For each
+producing pair the exceptional graph points exclude just finitely many inputs.
+
+Suppose the pairs vary over a smooth semialgebraic patch of dimension $j$. The set of pairs together
+with allowed inputs has dimension $j+1$ because the input fibers contain intervals. Subdividing it
+and shrinking an open part gives a product of a smaller patch and an input interval on which
+\begin{equation}\label{fixedbranch}
+ f_{u'}(s)=h(f_u(s))
+\end{equation}
+with a single $h$ and with the selected functions analytic in all parameters. To see why shrinking
+suffices, take a full-dimensional cell of analyticity, choose an interior point whose output is
+regular on $H$, and restrict the outputs to one graph neighborhood there.
+
+\paragraph{Fibers.}
+If one first label admitted infinitely many mates, its fiber would contain an arc. Apply
+\eqref{fixedbranch} there. All those mates have the same outputs for the whole input interval. In (T)
+two distinct mates would then put $a(s)$ on their bisector for all $s$. In (P) each mate must lie on
+the same two distinct bisectors chosen along the output branch, which determines it uniquely.
+Reversing the roles via $h^{-1}$ gives the other fiber bound. Uniform finiteness makes both bounds
+independent of the coefficients of $H$.
+
+\paragraph{What a two-dimensional family would imply.}
+Since the projections have finite fibers, the dimension is at most two. If it is two, take a smooth
+two-dimensional piece. Each projection has rank two on a dense open part, since lower constant rank
+on an open part would give positive-dimensional fibers. Thus locally $u'=F(u)$ for a real analytic
+diffeomorphism $F$ on a planar open set. Use the preceding rectangle argument with $j=2$.
+
+We need to vary the label along a fixed level curve without changing the analytic branch. Put
+$t=f_u(s)$. Differentiation gives
+\[
+ \nabla_uG+G_t\nabla_u f_u(s)=0,\qquad
+ \nabla_uG=\begin{cases}2(u-a(s))&\text{in (T)},\\
+                         2(b(t)-a(s))&\text{in (P)}.\end{cases}
+\]
+Both gradients on the right are nonzero, since coincidence of the targets has been excluded. Hence
+$G_t\ne0$ and $\nabla_u f_u(s)\ne0$. The implicit function theorem gives a unique nearby solution in
+$t$. For fixed $s,t$, every nearby label on $G(u,s,t)=0$ therefore stays on the chosen branch. Also
+$(u,s)\mapsto(s,f_u(s))$ has rank two, so the pairs $(s,t)$ contain an open rectangle. By
+\eqref{fixedbranch}, $F$ takes the indicated level arcs to the level arcs specified by $s,h(t)$.
+
+\paragraph{The circle family (T).}
+These level arcs are concentric in source and image, with center $a=a(s)$. Differentiating along a
+tangent gives
+\[
+ \det\big(DF(u)^{\mathsf T}(F(u)-a),u-a\big)=0.
+\]
+For fixed $u$ outside the first curve the polynomial in $a$ has degree at most two, vanishes on the
+chart, and also vanishes at $a=u$. If nonzero it must be a scalar multiple of the irreducible curve
+equation, which has degree at least two. The extra zero precludes this. The quadratic part now says
+$DF(u)^{\mathsf T}v$ is parallel to $v$ for all $v$, so the derivative is a nonzero scalar matrix.
+The linear part then gives $F(u)=u$, contrary to $u\ne u'$.
+
+\paragraph{The line family (P).}
+The level arcs are segments of perpendicular bisectors. At fixed $u$ they have infinitely many
+directions, since a constant bisector was discarded and all pass through $u$. The homogeneous cubic
+in $v$
+\[
+             \det(DF(u)v,D^2F(u)[v,v])
+\]
+vanishes in all these directions, hence identically. Write $F_i=\partial_i F$ and use the
+basis $F_1,F_2$. The two coordinate directions give $F_{ii}=2\alpha_i F_i$. Set
+$F_{12}=aF_1+bF_2$. For $v=(s,t)$ the determinant in this basis reduces to
+\[
+             2st\big((b-\alpha_1)s+(\alpha_2-a)t\big)=0 .
+\]
+Hence $a=\alpha_2$, $b=\alpha_1$, or equivalently
+\[
+             F_{ij}=\alpha_i F_j+\alpha_j F_i .
+\]
+In $\partial_2 F_{11}=\partial_1 F_{12}$ compare the coefficients of $F_2$ and $F_1$
+in turn. This gives
+\[
+ \partial_1\alpha_1=\alpha_1^2,\qquad
+ 2\partial_2\alpha_1-\partial_1\alpha_2=\alpha_1\alpha_2 .
+\]
+Interchanging $1,2$ and solving the two mixed equations gives
+$\partial_i\alpha_j=\alpha_i\alpha_j$ for all indices. Thus the one-form with
+coefficients $\alpha_i$ is closed. On a small disk take a potential $\varphi$ and set
+$r=e^{-\varphi}$. Then $r_i=-r\alpha_i$ and
+\[
+  r_{ij}=r(\alpha_i\alpha_j-\partial_i\alpha_j)=0,\qquad
+  (rF)_{ij}=r_i F_j+r_j F_i+rF_{ij}=0 .
+\]
+Both $r$ and $rF$ are affine. Their quotient expresses $F$ as a projective map.
+The matrix is invertible, since a singular matrix would place the image in a projective
+line, contrary to the rank of $DF$.
+
+\paragraph{Dual coordinates for the bisectors.}
+Set $L(z)=(z_1,z_2,-|z|^2/2)^{\mathsf T}$ and put
+\[
+      A=L(a(s)),\qquad B=L(b(t)),\qquad C=L(b(h(t))).
+\]
+The line through the labels equidistant from $a(s)$ and $b(t)$ has homogeneous coefficients $A-B$.
+The inverse transpose $T$ of the projective matrix thus satisfies
+\begin{equation}\label{dual}
+                T(A-B)\parallel A-C
+\end{equation}
+on a rectangle of independent $s,t$. Neither lifted arc $A$ nor $B$ lies in an affine plane, since
+such a plane projects on the paraboloid to a line, circle, point or empty set. A scalar $T$ gives the
+excluded identity map. Suppose henceforth that $T$ is nonscalar.
+
+\clearpage\paragraph{Continuation in the multiplier.}
+Fix $t$ and write $T(A-B)=\lambda(A-C)$. A constant $\lambda$ on an interval would confine $A$ to a
+proper affine subspace. For infinitely many values of $\lambda$ outside the spectrum of $T$,
+\[
+               A=(T-\lambda I)^{-1}(TB-\lambda C).
+\]
+Any polynomial vanishing on the $A$-arc therefore vanishes identically after this rational
+substitution. Letting $\lambda$ tend to $0$ and to infinity places $B$ and $C$ in its Zariski
+closure. This argument continues polynomial identities only. Neither limiting point needs to be in
+the original chart.
+
+Take two distinct generic parameters $t_1,t_2$. Substitute $A=B_2$ in the minors of \eqref{dual} for
+$t_1$ and $A=B_1$ for $t_2$. The same direction $T(B_2-B_1)$ occurs in both, so
+\begin{equation}\label{cross}
+                  B_1-C_2\parallel B_2-C_1 .
+\end{equation}
+If $B=C$ throughout, then for fixed $t$ the vectors $A-B$ are eigenvectors. Continuity on an interval
+fixes their eigenvalue, again impossible. Otherwise shrink to $B\ne C$.
+
+\paragraph{Excluding concurrence.}
+Equation~\eqref{cross} puts each generic pair of lines $B_i C_i$ in a common plane. They intersect
+projectively. Fix two distinct such lines. Every line meeting both either belongs to their plane or
+passes through their intersection. If any line leaves that plane, all lines in it must pass through
+the intersection as well. Thus the family is coplanar or concurrent, and coplanarity contradicts the
+nonplanarity of $B$.
+
+At a finite common point $O$ put $C_i-O=k_i(B_i-O)$. With $v_i=B_i-O$ the two vectors in
+\eqref{cross} are $v_i-k_jv_j$ and $v_j-k_iv_i$. For independent $v_i,v_j$ the determinant of their
+coefficient vectors is $1-k_i k_j$, so $k_i k_j=1$. Three generic directions force all $k_i=1$ or all
+$k_i=-1$. The first gives $B=C$. In the second, $B+C=2O$ makes $b(t)+b(h(t))$ and
+$|b(t)|^2+|b(h(t))|^2$ constant. Hence $b(t)$ lies on a circle about the midpoint of the first sum.
+At infinity write $C_i=B_i+d_i v$ for a fixed direction $v$. Writing $w=B_i-B_j$,
+equation~\eqref{cross} gives $w-d_jv\parallel-w-d_iv$. If $w,v$ are independent, their coefficients
+give $d_i+d_j=0$. Three choices force zero displacement. These conclusions apply on an interval. In
+passing from generic pairs to the whole interval we use only the vanishing of the relevant minors,
+which persists by continuity. All possibilities have now been excluded.
+
+The first projection of $\mathcal P_H$ has dimension at most one. Eliminate the other variables and
+multiply the nonzero polynomials in a sign description of the projection. This product vanishes on
+it, since a point with no zero sign would be interior. Its degree is uniformly bounded, completing
+the proof.
+\end{proof}
+
+\clearpage\subsection{A free target and two constrained roles}
+\begin{prop}\label{free}
+When the pin and one target range over sets of size at most $n$ on algebraic curves of degree at most
+$d$ without line or circle components, the other target may range over any set of size at most $n$.
+The triple count is $O_d(n^{2-\eta_d})$ for some $\eta_d>0$.
+\end{prop}
+\begin{proof}
+Use the uniform decomposition (T) of Appendix~\ref{charts}. Fix a chart pair and branch index giving $\rho n^2$ records. Discard labels with
+fewer than $\rho n/2$ hits. At least $\rho n^2/2$ records remain. If $d_s$ is the number at a shared
+input $s$, then
+\[
+       \sum_s d_s(d_s-1)\ge \rho^2 n^3/4-n^2.
+\]
+Assume $\rho^2 n$ exceeds a sufficiently large constant, since otherwise the conclusion follows. Each
+pair of distinct labels shares at most $n$ inputs. Removing pairs sharing fewer than $c\rho^2 n$ for
+a small constant $c$ leaves $\gg\rho^2 n^2$ pairs. Each supplies at least $r=c\rho^2 n$ distinct
+points of the output grid on a carrier.
+
+Let $D'$ bound carrier degree and put $k=(D')^2+1$. Distinct carriers meet in fewer than $k$ points
+by B\'ezout, so any $k$ distinct points determine at most one. Applying the Pach--Sharir incidence
+bound \cite{ps} to the grid of at most $n^2$ points gives
+\[
+ \#\{H:\text{at least }r\text{ hits}\}
+ \ll_d n^{2k}/r^{2k-1}+n^2/r
+ \ll_d n\rho^{-(4k-2)}.
+\]
+In detail, write $J$ for the number of such carriers. Split each into boundedly many simple arcs,
+discarding boundedly many exceptional points. The remaining arcs have bounded pairwise intersection
+number and bounded multiplicity through any $k$ points. The incidence estimate reads
+\[
+   rJ\ll_d (n^2)^{k/(2k-1)} J^{(2k-2)/(2k-1)}+n^2+J.
+\]
+For $r$ sufficiently large the final term can be absorbed on the left. If the first term dominates,
+dividing by $J^{(2k-2)/(2k-1)}$ and raising to the power $2k-1$ gives the first bound. Otherwise
+$J\ll_d n^2/r$.
+
+For a fixed carrier its first labels lie on a bounded-degree curve by Lemma~\ref{carrier}. The
+estimate in Appendix~\ref{threecurves} bounds the total number of hits of these labels by
+$O_d(n^{11/6})$. This estimate allows the new curve to have lines or circles. Each retained label
+gives at least $\rho n/2$ hits and has boundedly many mates. Thus
+\[
+ \rho^2 n^2\ll_d n\rho^{-(4k-2)}\, n^{5/6}/\rho,
+ \qquad \rho^{4k+1}\ll_d n^{-1/6}.
+\]
+This gives $\eta_d=1/(6(4k+1))$. Summing over the boundedly many charts and indices and adding the
+isolated records preserves the bound.
+\end{proof}
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Factorization and four moving centers}\label{sec:B}
+Let $S$ be a connected real analytic semialgebraic cell of bounded complexity, as in Appendix~C.
+Identify planar values with complex numbers. A star conjugates coefficients, so $f^*=\bar f$ on real
+points. A planar polynomial means a complex polynomial in the real coordinates of the cell,
+restricted to $S$. All polynomial degrees in this appendix are at most two unless otherwise
+indicated.
+
+\begin{lem}\label{factor}
+Fix $f$ of maximum real differential rank two on $S$. Suppose $q\in\C$ and $g$ satisfy
+\begin{align}
+ (g-q)(g^*-\bar q)&=(f-q)(f^*-\bar q),\label{norm}\\
+ -v(g^*-\bar q)-\bar v(g-q)&=(w-v)(f^*-\bar q)+(w^*-\bar v)(f-q)\label{der}
+\end{align}
+for some constant $v\ne0$ and polynomial $w$. Outside a real algebraic curve of uniformly bounded
+degree in $q$, all records split into boundedly many classes. Within a class there is a common choice
+$(x,u)=(f,q)$ or $(f^*,\bar q)$ and a common rational function $h$ of unit modulus on its real domain
+such that
+\[
+ g=q+\lambda\, h\cdot(x-u),\qquad |\lambda|=1.
+\]
+The scalar may vary. At any nonzero distance the member's own quotient $(g-q)/(\lambda(x-u))$
+evaluates the common function.
+\end{lem}
+\begin{proof}
+We first fix $S,f$ and treat generic centers. The second part of the proof turns the resulting finite
+list into a uniform assertion about all centers outside one curve.
+
+\paragraph{The two families of divisors.}
+The complex Zariski closure $W$ of $S$ is irreducible. Indeed if a product vanishes on the connected
+analytic cell, one factor must vanish identically there. Since $f$ has rank two somewhere, its image
+contains a real open disk. Any polynomial relation between $f$ and $f^*$ would give a relation
+between two independent real coordinates on this disk, so $f,f^*$ are algebraically independent.
+
+Pass to the affine normalization $X=W^\nu$. Work over a countable algebraically closed subfield
+$k\subset\C$ containing $\ii$ and the defining data of $W,f,f^*$, the normalizations and the boundary
+components used below. One can adjoin the finitely many necessary coefficients and then take the
+algebraic closure. For this part assume $q,\bar q$ algebraically independent over $k$. There is no
+such restriction on the coefficients of $g,w,v$.
+
+We claim that the fibers of $f=q$ and $f^*=\bar q$ on $X_\C$ are reduced, have no common divisor, and
+that \emph{every} component of the first meets \emph{every} component of the second in the affine
+variety.
+
+To prove this, set $f_1=f$, $f_2=f^*$ and let $K_i$ be the relative algebraic closure of $k(f_i)$ in
+$k(X)$. It is a finite extension. In fact, choose a transcendence basis of $k(X)$ over $k(f_i)$.
+Adjoining these independent variables preserves the degree of each finite algebraic subextension,
+while $k(X)$ has finite degree over the resulting rational function field. These degrees are
+therefore bounded.
+
+Normalize the two affine lines in $K_i$ to obtain curves $C_i$ finite over the lines. Their affine
+coordinate rings embed in $k[X]$ by integral closedness, giving morphisms $X\to C_i$. For either
+morphism the generic fiber is geometrically integral. Its function field contains no further
+algebraic extension of the base field $K_i$, and separability holds in characteristic zero
+\cite{stacks}. Every lift of the transcendental value $q$ or $\bar q$ to the corresponding $C_i$ is
+generic over $k$ and avoids the branch locus. The fiber over the original value is therefore a
+disjoint union of reduced integral fibers over the lifts.
+
+The map $X\to C_1\times C_2$ is dominant. Its composite to the affine plane is dominant by algebraic
+independence, and the intervening map is finite. A pair of lifts is generic on the product, since a
+proper closed subset defined over $k$ would have image of dimension at most one in the plane. The
+joint fiber is thus a base change of a nonempty generic fiber of dimension $\dim X-2$. Over $\C$ it
+has a point. This proves both the cross-intersections and the absence of a shared divisor.
+
+\paragraph{A single orientation.}
+At an intersection of the two fibers, \eqref{norm} forces one left factor to vanish. In \eqref{der}
+the right side vanishes, and $v,\bar v$ are nonzero. The other left factor must therefore vanish as
+well. At each prime component the right side has order one, so precisely one left factor takes it. If
+two intersecting components went to the same factor, the other factor would vanish there and, by the
+principal ideal theorem, have a divisorial zero through that point. But just one component of each
+family passes through it, and both have already been assigned. Equation~\eqref{norm} allows no third
+divisor there. Complete cross-intersection therefore assigns to $g-q$ the entire zero divisor of
+$f-q$ or of $f^*-\bar q$. In either case choose $x-u$ to be the corresponding denominator. The
+rational function $H=(g-q)/(x-u)$ and its inverse have no poles in codimension one. Normality makes
+both regular on the affine variety.
+
+\paragraph{A finite list for fixed data.}
+On the normalized projective closure its divisor is supported on finitely many boundary primes. At
+each prime the space of quadratics has valuations bounded below by the minimum on a basis. The
+valuations of $f-q,f^*-\bar q$ are fixed except possibly at a single exceptional value each, avoided
+by transcendence. Equation~\eqref{norm} therefore bounds the numerator valuation above as well. Thus
+the valuation of $H$ at each boundary prime is an integer in a fixed finite interval. There are
+finitely many possible divisors. Two quotients with the same divisor differ by a constant by
+normality and completeness \cite{stacks}, and it has modulus one on $S$. This proves finiteness for
+generic values with $S,f$ fixed.
+
+\paragraph{Uniformity without a bound on the boundary.}
+The preceding argument bounds the number of generic quotients up to scalar for fixed data. Its
+boundary primes need not be described uniformly. Instead we give each oriented quotient a code
+defined entirely on the original real cell.
+For either orientation write $R=g-q$, $T=x-u$ and form the linear space
+\[
+        \mathcal L(R,T)=\{(A,B):\deg A,\deg B\le 2,\ AT=BR\text{ on }S\}.
+\]
+Fix one ordered list of evaluation points for $S$, independent of the record. Choose it
+semialgebraically so that evaluations separate restrictions of all polynomials of degree
+at most four. At each step choose a point reducing the kernel on the restriction space.
+Its dimension is bounded by the monomial count.
+
+Use the first point where some $(A,B)\in\mathcal L(R,T)$ has $B\ne0$. Such a point
+exists since $(R,T)$ belongs to the space and $T$ is not identically zero. There the value
+$\zeta=A/B$ is independent of the pair by cross multiplication on the dense set $T\ne0$
+and continuity. By \eqref{norm}, $|\zeta|=1$. Encode the orthogonal projection in real
+coefficient coordinates onto
+\[
+ \mathcal L(R/\zeta,T)=\{(A/\zeta,B):(A,B)\in\mathcal L(R,T)\}.
+\]
+\clearpage\noindent Only the first coordinate is scaled. Replacing $R/T$ by a unit multiple preserves the
+available denominators and scales $\zeta$ by that unit, leaving the code unchanged.
+Conversely equal codes give the same normalized quotient by cross multiplication.
+
+\paragraph{Which codes persist?} Keep a code in a given orientation if the centers of records realizing it in that orientation contain an open disk. Each record has two candidate codes, and the generic argument ensures at least one belongs to a finite list for its orientation. We show that each kept code is itself on that list.
+Otherwise, for every independent center in its disk, a record realizing this code would have to use a
+code from the opposite finite list. For a fixed representative of that opposite code, the ratio of
+the two representatives would be, up to a scalar,
+\[
+                     (f-q)/(f^*-\bar q)
+\]
+or its inverse. Two distinct centers cannot give proportional ratios. Cross multiplication would give
+a polynomial identity in the independent $f,f^*$, whose linear coefficients force the centers equal.
+Each opposite code can explain at most one center. This contradicts the existence of infinitely many
+independent centers in the disk.
+
+\paragraph{The exceptional centers.}
+Now remove each record for which at least one of its two codes is kept. The projection of the
+remaining records to the center plane has empty interior. Otherwise a disk would be covered by the
+finitely many empty-interior semialgebraic projections of unused generic codes together with the
+countably many proper real algebraic loci of dependence over $k$. All these sets are nowhere dense
+after closure, contrary to the Baire category theorem.
+
+The coding, open-disk test and residual projection have real formulas of bounded complexity. Uniform
+semialgebraic finiteness thus bounds the number of kept codes. As in Lemma~\ref{carrier}, elimination
+covers the residual projection by the zero set of a nonzero polynomial of uniformly bounded degree.
+Assign each record outside this exceptional curve to one kept orientation that covers it, with $h$
+the normalized representative.
+\end{proof}
+
+\paragraph{Obtaining the derivative.}
+Here we specify the source of \eqref{der}, which is required in addition to the distance identity.
+For fixed $g$ consider the coefficient set of all $(f,q)$ satisfying \eqref{norm}. Stratify into
+boundedly many connected analytic cells of constant projection rank to $q$. On a rank-zero cell the
+center is constant. Together these cells give at most a bounded number of centers. On a positive-rank
+cell, choose a tangent vector whose projection is nonzero and an analytic arc through the given point
+with that tangent. Along the arc $q'=v\ne0$ and $w=f'$ is still a polynomial of degree at most two.
+Indeed, differentiating on the real cell gives
+\[
+  2\Re\big(-v\overline{(g-q)}\big)
+    =2\Re\big((w-v)\overline{(f-q)}\big).
+\]
+This is \eqref{der}. We have varied a point of the coefficient set while fixing $g$. In Appendix~C a
+single fixed left tuple supplies $g$, and the positions of that tuple supply distinct $q$'s. Only
+boundedly many positions can land in the rank-zero cells, even if the observed records are isolated
+within the finite sample.
+
+\clearpage\subsection*{Four moving centers}
+\begin{lem}\label{four}
+Fix four target polynomials $g_i$ on $S$. Suppose
+$g_i=q_i+\lambda_i\,h\cdot(x-u_i)$ for four distinct centers with no three collinear and
+not all cocircular. Choose one orientation for the entire quadruple, either $u_i=q_i$
+for every $i$ or $u_i=\bar q_i$ for every $i$. Here $x$ is a planar polynomial of degree
+at most two with maximum real rank two, $h$ is a nonconstant rational function of unit
+modulus on $S$ wherever defined, and the unit scalars $\lambda_i$ are not all equal.
+Only boundedly many ordered center quadruples are possible, even allowing $x,h,\lambda_i$
+to vary.
+\end{lem}
+\begin{proof}
+Absorb $\lambda_1$ into $h$, writing $h=(g_1-q_1)/(x-u_1)$. This expression gives $h$ a rational
+representation of bounded degree regardless of its original presentation. All requirements are
+semialgebraic of bounded complexity. Infinitely many center tuples give an analytic motion with some
+$q_i'\ne0$. Work at a regular time on an open part of $S$ with nonvanishing denominators and full
+rank for $x$. Write $\lambda_i'/\lambda_i=\ii d_i$, $h'/h=\ii R$, $B_i=q_i'/\lambda_i$. Here $R$ is
+real-valued on this patch. Differentiating gives
+\[
+ B_i\bar h+x'-u_i'+\ii(d_i+R)(x-u_i)=0 .
+\]
+Subtracting, dividing by $u_i-u_j$ and taking real parts gives
+\[
+ \Re\left(\frac{B_i-B_j}{u_i-u_j}\bar h+
+ \frac{\ii(d_i-d_j)}{u_i-u_j}x-
+ \frac{u_i'-u_j'+\ii(d_i u_i-d_j u_j)}{u_i-u_j}\right)=0.
+\]
+If the $d_i$ differ, choose two pairs with unequal $d$-values sharing one index. Such pairs exist
+since the pairs joining different value classes form a complete multipartite graph on four vertices.
+The coefficients of $x$ in these two real equations are independent. In fact a real ratio of the two
+complex coefficients would require the corresponding segments joining the $u_i$ to be parallel,
+contradicting noncollinearity. Solving the two equations would make $x$ real affine in $\bar h$, with
+at most one-dimensional image. Thus all $d_i=d$. The remaining equations prescribe a constant real
+projection of $\bar h$ for each pair. Since a nonconstant arc of the unit circle lies on no line,
+these projections have zero coefficient. Hence all $B_i$ agree. Returning to the complex
+equations before taking real parts gives
+\[
+        u_i'-u_j'=-\ii(d+R)(u_i-u_j).
+\]
+As $u_i\ne u_j$, this determines $d+R=s$ independently of the point of $S$ at the chosen time. Hence
+$u_i'=v-\ii s u_i$ for one common $v$. All four speeds $|u_i'|=|B_i|$ are equal and nonzero. If
+$s\ne0$ then
+\[
+                   |u_i-v/(\ii s)|=|B_1|/|s|,
+\]
+which makes the centers cocircular in either orientation. If $s=0$, all the $q_i'$ agree and are
+nonzero. Since $B_i=q_i'/\lambda_i$ is common, all the $\lambda_i$ must agree, again a contradiction.
+Thus no such motion exists. Uniform semialgebraic finiteness bounds the number of possible center
+tuples.
+\end{proof}
+\clearpage
+% --------------------------------------------------------------------------
+\section{Real order, four rows and long blocks}\label{sec:C}
+\subsection{A four-row estimate}
+Use a list of at most $n$ targets. In each row record directed pairs $(x,y)$ with $x\ne y$,
+$|p-x|=|p-y|$, forming a partial injection. Put
+\begin{align*}
+ m_{pq}(x,z)&=\#\{y:(x,y)\text{ recorded at }p,\ (z,y)\text{ recorded at }q\},
+ \\ I(p,q,r,s)&=\sum_{x,z}m_{pq}(x,z)m_{rs}(x,z).
+\end{align*}
+In Section~2 the directed pair runs from the branch output to the input. Suppose $t$ rows have at
+least $dn$ records each, $0<d,\tau\le1$, and each distance class on the target list has size at most
+$\tau n/2$. There are
+\[
+ h\gg t(d\tau)^2/\log^2(2/(d\tau))
+\]
+rows in which at least $dn/2$ records per row can be kept with index difference at most $\tau n$ in a
+single target order.
+
+To see this, perturb pins infinitesimally in a generic direction solely to break ties in the row
+permutations. Use inversion distance and choose a maximal family of $b$ permutations pairwise farther
+apart than $\eta n^2$, $\eta=d\tau/16$. For $b\ge2$ sample $k=\lceil2\log(2b)/\eta\rceil$ unordered
+pairs independently with replacement. The probability of missing a fixed distinction is at most
+$e^{-2\eta k}$. Some sample distinguishes all permutations. The $k$ bisectors form at most
+$1+k(k+1)/2$ open regions, so $b\ll\eta^{-2}\log^2(2b)$ and hence $b\ll\eta^{-2}\log^2(2/\eta)$ by
+monotonicity of $u/\log(2u)$ for large $u$. Assign each row to a representative within $\eta n^2$.
+The sum of absolute rank changes per row is at most $2\eta n^2$ by adjacent swaps. In the original
+row permutation the endpoints were in a single tied class and therefore had rank difference at most
+$\tau n/2$. A record now spanning more than $\tau n$ consumed over $\tau n/2$ in changes, and each
+target occurs at most twice. Discard at most $8\eta n/\tau=dn/2$ records. Take the largest group.
+
+If $h\ge4/d$, let $a_y$ be the retained indegrees summed over this group. If $A=\sum_y a_y$, then
+$A\ge hdn/2\ge 2n$. The indegree in any one row is at most one. Consequently the ordered pairs at $y$
+automatically come from different rows, and $\sum_y a_y(a_y-1)\ge A^2/n-A\ge A^2/(2n)$. Thus
+\[
+ \sum_{p\ne q,x,z}m_{pq}(x,z)=\sum_y a_y(a_y-1)\ge d^2 h^2 n/8
+\]
+on the reduced table. At most $5\tau n^2$ cells $(x,z)$ lie in the resulting band of width $2\tau n$.
+Indeed both ends of a path are within $\tau n$ of the same $y$. Put
+$M_{xz}=\sum_{p\ne q}m_{pq}(x,z)$. Then $(\sum M_{xz})^2\le5\tau n^2\sum M_{xz}^2$. Expanding the
+last square and restoring discarded records gives
+\[
+ \sum_{p\ne q,\ r\ne s} I(p,q,r,s)\ge d^4h^4/(320\tau).
+\]
+No distinctness across the two paths is needed. The estimate uses the perturbed rows only to choose a
+common order. Every retained equality concerns the original pins.
+
+\clearpage\subsection{Blocks of fixed length}
+Assume $V$ has no three collinear and $W\subset V$ satisfies
+\begin{equation}\label{sparse}
+ \sup_{0\ne F\in\R[X,Y],\,\deg F\le D}|W\cap\{F=0\}|=o(n).
+\end{equation}
+\begin{prop}\label{block}
+There are absolute integers $m,D$ for which the following holds. Take two families of ordered tuples
+$A=(p_1,\ldots,p_m)$ and $B=(z_1,\ldots,z_m)$ in $W$, distinct within each tuple and injective across
+tuples at every fixed position in the respective family. Only $o(n^2)$ pairs $(A,B)$ admit a common
+$x\in V$ with
+\begin{equation}\label{true}
+ |p_i-z_i|=|p_i-x|,\qquad z_i\ne x,\qquad 1\le i\le m.
+\end{equation}
+\end{prop}
+\paragraph{Reflections with sparse inputs.}
+Assign a reflection through each pin. For fixed $\alpha>0$ only $o(n)$ rows can send $\alpha n$
+distinct inputs in $W$ into $V$. Each axis occurs at most twice. For the distinct rich maps
+$g(z)=a\bar z+b$, say $s$ in number, maximum fixed-slope occupancy $m_0$ satisfies
+$m_0\alpha^2 n^2\le E(V,a\bar V)\le E(V)=o(n^3)$. A nonvertical parameter line specifies $g(u)=v$.
+For $u\ne v$ the axis is unique. For $u=v$ each output other than $u$ has distinct preimages on one
+circle about $u$, at most $o(n)$ by \eqref{sparse}. Summing over outputs, and allowing one hit at $u$
+per map, bounds the number of rich maps on that line by $o(n^2)/(\alpha n-1)=o(n)$. Thus maximum line
+occupancy $M_0=o(n)$. Apply the common-image argument of Appendix~A to affine maps from $\bar W$ into
+$V$. The quotients act on $\bar W$. The rich quotients number $O_\alpha(n)$ by \cite{toth}. Again
+$s^4/n\ll_\alpha m_0^{1/2}s^{5/2}+M_0s^2$ by \cite{aff}, giving the claim.
+
+\begin{proof}[Proof of Proposition~\ref{block}]
+Suppose there are $\beta n^2$ true edges \eqref{true} for fixed $\beta>0$, possibly depending on $m$.
+Call an edge \emph{true} only if its witness is in $V$ and satisfies the exclusions $z_i\ne x$. We
+will impose some of the resulting polynomial equations even on pairs that are not true edges.
+
+\paragraph{Lifting the distance equations.}
+Write
+\[
+ U_z=(|z|^2,z^{(1)},z^{(2)})^{\mathsf T},\quad
+ w_p=(1,-2p^{(1)},-2p^{(2)}),\qquad w_{p_i}U_{z_i}=w_{p_i}U_x .
+\]
+For fixed $A$ solve the first three equations for $U_x$ by noncollinearity. The matrix with rows
+$w_{p_i}$ for $i=1,2,3$ has nonzero determinant, equal up to sign to eight times the triangle area.
+Its inverse expresses $U_x$ linearly in the lifted coordinates of $B$. All remaining equations and
+the paraboloid equation for this solution have degree at most two in the $3m$ lifted coordinates of
+$B$.
+
+\paragraph{Restricting the right side.}
+Keep right vertices with at least $\beta n/2$ left neighbors, at least $\beta n/2$ vertices. Whenever
+a left vertex has a fraction at least $\beta/4$ of the current right set as true neighbors but some
+equation fails on the set, restrict to its true neighbors. The span of vectors of monomials of degree
+at most two drops in dimension. Indeed the failed equation is a linear functional on these vectors.
+It is nonzero on the old span and vanishes on the new one. After at most $\binom{3m+2}2$ restrictions
+there remain $\Omega_{\beta,m}(n)$ right vertices with unchanged original degrees. Their total number
+of true incidences with the original left family is still at least $\beta n/2$ times the size of this
+right set. Since there are at most $n$ left vertices, linearly many left vertices have neighbor
+fraction at least $\beta/4$ and equations holding on the entire retained right set. Solutions at
+nonedges need not belong to $V$.
+
+\paragraph{Why nine coordinates suffice.}
+Fix three such left tuples $A^1,A^2,A^3$ and denote their solved vectors by $X_1,X_2,X_3$.
+Concatenate them to form $t\in\R^9$. For every position $i$ we have
+\[
+  \begin{pmatrix} w_{p_i^1}\\ w_{p_i^2}\\ w_{p_i^3}\end{pmatrix} U_{z_i}
+   =\begin{pmatrix}
+      w_{p_i^1}X_1\\ w_{p_i^2}X_2\\ w_{p_i^3}X_3
+     \end{pmatrix}.
+\]
+The three pins are distinct by injectivity at position $i$ and noncollinear by hypothesis. Thus every
+$U_{z_i}$ is linear in $t$, regardless of how many positions there are. The parameters $t_B$ of
+different right tuples are distinct since they recover every target. Substituting the first three
+recovered targets back into the first system gives a linear solution $X_A(t)$ for every retained left
+tuple.
+
+Impose all remaining distance equations, the paraboloid equation $U^{(1)}=(U^{(2)})^2+(U^{(3)})^2$ on
+each recovered vector and solution, and consistency of the three chosen solutions with $t$. All are
+polynomials of degree at most two in nine variables. Their span has dimension at most
+\[
+          1+9+\binom{10}{2}=55 .
+\]
+Taking a basis gives the same real zero set with complexity independent of $m$. In particular, we do
+not impose the many separate exclusions $z_i\ne x$ on that set. We enforce them later only at true
+incidences.
+
+A decomposition into connected real analytic semialgebraic cells gives a cell $S$ whose samples carry
+$\Omega_{\beta,m}(n^2)$ true edges. Retain $N\ge\gamma n$ left vertices each with at least $\gamma n$
+true neighbors there, for some constant $\gamma>0$. The density may depend on $m,\beta$, but the
+formula complexity of $S$ does not.
+
+\paragraph{Applying the two algebraic lemmas.}
+Write $F_i(t)=z_i$ and $G_A(t)=x$ for the planar projections. Each $F_i$ has image with interior on
+$S$. Otherwise elimination puts $\gamma n$ distinct samples in a bounded-degree curve contrary to
+\eqref{sparse}. By analytic semialgebraic stratification, interior implies rank two somewhere. No
+rank condition on $G_A$ is imposed. Fix $A$ and use the derivative argument after Lemma~\ref{factor}
+with $g=G_A$. For each position let $q=p_i$, viewed as a complex number. The identities on $S$ give
+\eqref{norm} with $f=F_i$ and $g=G_A$ whether or not a sample is a true neighbor. At most $K_0$
+positions are lost per $A$ by distinctness of pins. Now fix $i$ and apply Lemma~\ref{factor} with
+$f=F_i$. The exceptional curve removes only $o(n)=o(N)$ left vertices per position by \eqref{sparse}.
+Choose $D\ge2$ covering both elimination bounds. The class count $K$, the derivative exception bound
+$K_0$ and the quadruple bound $K_4$ of Lemma~\ref{four} are all absolute.
+
+\clearpage\paragraph{Excluding large groups with a common scalar.}
+At fixed $i$, constant $h$ gives for each left vertex a prescribed rotation or reflection through
+$p_i$ hitting $\gamma n$ distinct inputs. Identity is excluded on true edges. Appendix~A and the
+reflection bound discard $o(N)$ such vertices. Fix one nonconstant class, one orientation
+and one scalar $\lambda$. Let $H$ be the corresponding set of left vertices. Each
+$A\in H$ has at least $\gamma n$ true neighbors.
+
+For each right tuple $B$ incident to $H$ put $z=z_i(B)$. In the direct orientation
+the true edges satisfy
+\[
+ x=q+\mu_B(z-q),\qquad q=p_i(A),\qquad \mu_B=\lambda h(t_B).
+\]
+The factor is independent of $A\in H$. If a representative of $h$ has zero
+denominator at $t_B$, use the ratio from any incident true edge divided by its
+scalar. The denominator there is nonzero since $q=z$ would force $x=z$.
+Cross multiplication gives agreement at all such edges. In particular $|\mu_B|=1$.
+
+Since $B\mapsto z_i(B)$ is injective, setting $\mu(z_i(B))=\mu_B$ defines
+\emph{one assignment on targets}. Extend it arbitrarily by unit values to $V$.
+Each true edge gives a triple $(q,z,x)$ with $(x-q)/(z-q)=\mu(z)$ and $x\ne z$.
+The triple recovers $A$ from $q$ and $B$ from $z$ by injectivity at position $i$.
+The target version of Appendix~A.1 applied once to this assignment gives
+\[
+ \gamma n |H|\le \#\{(q,z,x)\in V^3:q\ne z,\ x\ne z,\
+                 (x-q)/(z-q)=\mu(z)\}=o(n^2).
+\]
+This estimate is uniform over assignments. It requires no saving for an individual target.
+
+In the conjugate orientation the same evaluation gives
+$x=q+\mu_B(\bar z-\bar q)$ with $|\mu_B|=1$. For fixed $B$ the map
+$q\mapsto q-\mu_B\bar q$ has real rank one, so there are at most two outputs in $V$.
+Each output and $z$ determine at most two pins. Hence $\gamma n|H|\le4n$.
+In both orientations $|H|=o(N)$ uniformly, since $N\ge\gamma n$.
+
+\paragraph{Counting the same quadruples twice.}
+Choose $m\ge4K_0+4$ sufficiently large in terms of the absolute constants. There are at most
+$K_0 N+o(mN)$ discarded incidences of a left vertex with a position. Thus at least $m/2$ positions
+each retain at least $N/2$ left vertices. At each there is a nonconstant class of size at least
+$N/(3K)$. Choose two members of different scalars, then a third distinct member. The circle through
+the three pins forbids only $o(N)$ fourth choices. For each of the first two choices there are
+$\gg_K N$ possibilities because the largest scalar group has size $o(N)$. The other two choices also
+have $\gg_K N$ possibilities. This gives at least $c_K N^4$ ordered quadruples per position.
+Conversely four fixed left vertices fix their four $G_A$. At a counted position all four belong to one class,
+so they use a common orientation by Lemma~\ref{factor}. By Lemma~\ref{four} at most $K_4$ center
+tuples are possible, each at only one position by distinctness within a tuple. Thus
+\[
+ (m/2)c_K N^4\le K_4 N^4,
+\]
+impossible for large fixed $m$. In particular we may take $m>2K_4/c_K$ before $\gamma$ is known.
+Replacing $N$ by $\gamma n$ only on the left would destroy this order of choices.
+\end{proof}
+
+\clearpage
+\subsection{From blocks to monotone lists}
+\begin{lem}\label{monotone}
+Assume \eqref{sparse} for the degree in Proposition~\ref{block}. Let $P,Z\subset W$ be
+ordered sets of pins and targets. Suppose that along $P$ the signs relative to any line
+change at most $k$ times after zeros are omitted, for fixed $k$. Suppose also that every
+pin sees the targets $z_1,\ldots,z_{|Z|}$ in the same strictly increasing distance order.
+Then only $o(n^2)$ entries of $P\times Z$ are partnered, allowing witnesses anywhere in $V$.
+\end{lem}
+\begin{proof}
+For each partnered entry choose exactly one witness $x\in V$ with
+$|p-z|=|p-x|>0$ and $x\ne z$.
+
+\paragraph{Two lists for each witness.}
+Fix $x$. Strict increase makes the matching target unique at each pin. For a fixed
+target $z$, all matching pins lie on the bisector of $x,z$, so at most two are possible.
+Place the first occurrence of each target in one list and its second, if present, in a
+second list, both in pin order. Within each list the pins are distinct and the targets
+are distinct. This construction uses strict increase even when many points of $W$ lie
+on a circle about a pin.
+
+\paragraph{Bounding the variation.}
+At a matched pin let $i$ be its target index. For each cutoff $j$ we have
+\[
+       i\le j \quad\Longleftrightarrow\quad |p-x|\le |p-z_j|.
+\]
+If $x=z_j$ this is constant. Otherwise the right side is a half-plane test. Its truth
+value changes at most $k+4$ times on either list, since reinserting the at most two
+boundary pins adds at most four changes. A jump from $i$ to $i'$ crosses exactly
+$|i-i'|$ cutoffs. Summing over cutoffs bounds the total target-index variation on a
+list by $(k+4)|Z|$. Pin indices increase, with variation at most $|P|$. Over the at
+most $2n$ lists the combined variation is $O_k(n^2)$.
+
+\paragraph{Applying the block estimate.}
+Suppose the total length is at least $c n^2$ along a subsequence, with $c>0$. Split each
+list into consecutive disjoint blocks of length $m$ from Proposition~\ref{block}, losing
+at most $2n(m-1)$ entries. The span of either index on a block is at most its variation
+there. Thus at least half the surviving blocks have both spans bounded by a constant
+depending only on $c,k,m$. Among these blocks fix the two vectors of offsets from the
+first pin index and the first target index, retaining $\Omega_{c,k,m}(n^2)$ blocks.
+
+Collect the distinct pin tuples and the distinct target tuples separately. At any fixed
+position the index determines the initial index and hence the tuple. Also no tuple repeats
+a vertex. Every block gives a pair satisfying \eqref{true}, and two blocks cannot give the
+same pair because each entry was assigned once. This contradicts Proposition~\ref{block}.
+\end{proof}
+\clearpage
+% --------------------------------------------------------------------------
+\section{Separating circular targets}\label{sec:D}
+\begin{prop}\label{separation}
+For any circle $S$ the number of entries $(p,z)$ with $p\in V$, $z\in V\cap S$, $p\ne z$, and
+$|p-z|=|p-x|$ for some $x\in V\setminus S$ is $O(n^{2-\eta})$, with $\eta=1/40970$.
+\end{prop}
+We count each entry only once. The grouping by nearby indices with a common third parameter is
+inspired by Solymosi and Zahl \cite[Sections 2--3]{sz}. We give the argument for this setting.
+
+\paragraph{Unit-modulus functions.}\label{par:unit}
+Let $E,G$ be complex linear function spaces of dimension at most $r$ with no product of two nonzero
+elements identically zero across the spaces. For fixed $H\ne0$, solutions $fg=H$ give at most
+$2^{2r-2}$ proportionality classes of $f$. In $\mathbb P(E)\times\mathbb P(G)$ the condition that the
+product belong to the line of $H$ is a linear section in the Segre embedding. It avoids the
+hyperplane defined by a linear functional on products nonzero at $H$. Hence the section is finite,
+since a positive-dimensional projective variety meets every hyperplane. Its size is at most the
+degree of the Segre variety, $\binom{\dim E+\dim G-2}{\dim E-1}\le2^{2r-2}$, by successive linear
+sections (or normalize each factor by a generic functional and apply affine B\'ezout to the resulting
+quadratics).
+
+For a conjugation-closed space $E$ on a finite sample containing a nowhere-zero function, if nonzero
+functions have zero product, restrict to the larger zero set. This keeps at least half the sample and
+decreases the dimension. After at most $r-1$ restrictions take $G=E,H=1$. On at least a fraction
+$2^{1-r}$ of the sample, all unit-modulus members fall into at most $2^{2r-2}$ proportionality
+classes since $f\bar f=1$.
+
+\paragraph{Forbidden complete bipartite graph.}
+Normalize $S$ to the unit circle. Let $m=2049$. Join a sequence $P=(p_1,\ldots,p_m)$ of distinct pins
+to a sequence $Z=(z_1,\ldots,z_m)$ of distinct on-circle targets if one off-circle $x$ satisfies
+\begin{equation}\label{common}
+ 2p_i\cdot z_i=1-|x|^2+2p_i\cdot x\qquad(1\le i\le m).
+\end{equation}
+Two left sequences with linearly independent pin vectors at each corresponding position cannot have
+$160$ common right sequences with distinct values at every fixed position.
+
+Indeed three pins determine $x$ uniquely by noncollinearity. For each of the two left sequences $a$
+view $x_a$ as a function of the right sequence. The six real functions
+$1-|x_a|^2,x_a^{(1)},x_a^{(2)}$ span all coordinates of all $z_i$ by solving the two equations at
+position $i$. Complexify and apply the preceding argument with $r=6$. At least five right sequences
+remain and the functions $z_i$ have at most $1024$ classes. Since $2049>2\cdot1024$, three positions
+give fixed unit multiples of one function $u=e^{\ii t}$ taking distinct values on these samples. For
+the first left sequence solve their three equations for $x^{(1)},x^{(2)},1-|x|^2$. Each is a
+homogeneous linear form in $\cos t,\sin t$. Substituting the first two in the last equates a constant
+plus second harmonics with first harmonics. Five distinct angles force identity, since multiplying
+the difference by $e^{2\ii t}$ gives a polynomial of degree at most four in $e^{\ii t}$. Thus the
+first harmonic vanishes and $|x|=1$, a contradiction.
+
+\begin{proof}[Proof of Proposition~\ref{separation}]
+Choose one witness $x$ for every counted entry. Discard the center pin if present at cost at most
+$n$. On each line through the origin retain the more productive pin, keeping at least half the
+entries. Denote the remaining count by $\delta n^2$. We may assume $\delta n$ exceeds a large
+absolute constant.
+
+Split the convex order into $b=\lceil100/\delta\rceil$ consecutive groups of size at most
+$\lceil n/b\rceil$. Discard entries with both endpoints in the same group. Omit the origin from the
+next angular ordering if it belongs to $V$. Neither a retained pin nor a target on the unit circle is
+the origin. Also split direction modulo $\pi$ into $b$ consecutive groups of at most
+$\lceil n/b\rceil+2$ points without splitting equal directions. Discard entries in the same direction
+group. This costs at most $n(2\lceil n/b\rceil+2)$ altogether. Specify the two convex groups, two
+direction groups and the half-turn of each endpoint. One choice retains $\rho n^2$ entries with
+$\rho\gg\delta^5$. The two oriented angular ranges have differences avoiding multiples of $\pi$, so
+all pins see the circular targets in the same strict distance order by target angle. Their cyclic
+angular order agrees with convex order. Cut at an angular seam if necessary, retaining the larger
+part.
+
+\paragraph{The two zeros of the bisector test.}
+Fix an off-circle witness $x$ and a circular target $z$. For a variable point $y$ define
+\begin{equation}\label{signs}
+ L_{xz}(y)=|y-x|^2-|y-z|^2=2y\cdot(z-x)+|x|^2-|z|^2.
+\end{equation}
+The values at $x$ and $z$ are $-|x-z|^2$ and $|x-z|^2$, respectively. Its zero line therefore cuts
+the interior of the polygon. Indeed there are interior points arbitrarily near each endpoint, still
+of opposite signs. The intersection with the convex polygon is then a nondegenerate segment whose
+only boundary points are its two ends. By continuity each boundary arc from $x$ to $z$ contains at
+least one zero, hence exactly one. This includes the case when one arc is the edge $xz$ itself.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[line cap=round,line join=round,font=\small]
+\foreach \k/\lo/\captiontext in {0/-.85/Diagonal,1/0/Edge}{
+ \begin{scope}[shift={({6*\k},0)}]
+ \coordinate (X) at (-1.88,0);
+ \coordinate (Z) at (1.88,0);
+ \coordinate (P) at (0,1.45);
+ \coordinate (Q) at (0,\lo);
+ \fill[white] (X)--(P)--(Z)--(Q)--cycle;
+ \draw[ink,thick] (X)--(P)--(Z)--(Q)--cycle;
+ \ifnum\k=0 \draw[steel,dashed] (X)--(Z);\fi
+ \draw[ink,densely dotted,thick] (0,-1.06)--(0,1.8);
+ \fill[ink] (X) circle[radius=2pt] node[left] {$x$};
+ \fill[ink] (Z) circle[radius=2pt] node[right] {$z$};
+ \fill[rust] (P) circle[radius=2.6pt] (Q) circle[radius=2.6pt];
+ \node[steel] at (-.83,.22) {$-$};
+ \node[steel] at (.83,.22) {$+$};
+ \node[steel,font=\small] at (0,-1.39) {\captiontext};
+ \end{scope}
+}
+\end{tikzpicture}
+\smallcapline{Figure 4.}{The two boundary zeros of $L_{xz}$ are marked. For adjacent vertices one
+zero lies on the edge itself. The signs at $x$ and $z$ still force a second zero on the other arc.}
+\end{minipage}
+\end{center}
+
+\paragraph{Monotone matchings for a fixed witness.}
+Split the pin interval at $x$ if necessary. Within each part distinguish whether $x$ or $z$ is
+encountered first when going forward from the pins. This gives at most four groups, even if $x$ lies
+within the target interval. In a group a pin has at most one target by strict distance order.
+Conversely a target has at most one pin since all the pins lie on the same one of the two arcs for
+that target.
+
+Now take successive matched pins $p,p'$ in a group, with targets $z,z'$. The forward path from $p$ to
+$p'$ crosses neither $x$ nor $z$. Starting at the zero $p$ of $L_{xz}$, the sign at $p'$ is the sign
+at the first of $x,z$ ahead. This sign is fixed for the group. The new match gives
+\[
+ L_{xz}(p')=|p'-z'|^2-|p'-z|^2 .
+\]
+Thus the common strict distance order fixes the direction of every change from $z$ to $z'$. We have
+obtained boundedly many monotone partial matchings for each $x$.
+
+\clearpage\noindent
+We now pass from a count of individual entries to a count of sequences satisfying \eqref{common}.
+Recall that $m=2049$ is fixed throughout.
+
+\paragraph{Short spans.}
+Split each matching in pin order into blocks of length $m$, losing $O(mn)$ entries. If $\rho n=O(m)$
+then $\delta^5\ll_m n^{-1}$, which already gives the required saving. Otherwise there are
+$\gg\rho n^2/m$ blocks. For each matching, the sum of spans of the blocks in pin order is at most
+$n$. The same holds in target order since the matching is monotone, including when it is decreasing.
+There are only $O(n)$ matchings. Consequently the sum of the two spans over all blocks is $O(n^2)$.
+
+With $L=\lceil Cm/\rho\rceil$ for a large absolute $C$, at most $O(n^2/L)$ blocks have either span
+larger than $L$. This leaves $\gg\rho n^2/m$ blocks with both spans at most $L$. Each gives a
+distinct edge in \eqref{common}. Indeed the first three pins determine the common witness $x$ by the
+same linear system as before, and each entry was assigned only once.
+
+\paragraph{Fixing the two offset vectors.}
+For pin indices $i_1,\ldots,i_m$ and target indices $j_1,\ldots,j_m$, group the surviving blocks by
+the two vectors
+\[
+  (i_2-i_1,\ldots,i_m-i_1),\quad
+  (j_2-j_1,\ldots,j_m-j_1).
+\]
+Each initial index determines the rest of its sequence. Conversely, an index in any fixed position
+determines the initial index. In a group each side has at most $n$ sequences, injective in any fixed
+position. The directional thinning gives independent corresponding pin vectors for any two left
+sequences. By the forbidden graph just proved, right degrees satisfy $\sum\binom d2\le159\binom n2$.
+Indeed each pair of left sequences has at most $159$ common right neighbors. If the group has $e$
+edges, then $e^2/n\le\sum d^2\le e+318\binom n2$, so $e=O(n^{3/2})$. Each offset vector has $m-1$
+entries in $[-L,L]$. Summing over both vectors gives
+\[
+ \rho n^2\ll_m(2L+1)^{2(m-1)}n^{3/2},
+ \qquad \rho^{4m-2}\ll_m n^{-1}.
+\]
+For the second inequality we used $L\ll_m\rho^{-1}$ to obtain $\rho^{2m-1}\ll_m n^{-1/2}$ and
+squared. Finally $\rho\gg\delta^5$, so
+\[
+        \delta\ll_m n^{-1/[5(4m-2)]}=n^{-1/40970}.
+\]
+Restoring the discarded center row and the factor of at most two lost on radial lines gives the
+asserted entry count.
+\end{proof}
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Reproducing the extremal counts}\label{sec:E}
+\subsection*{Constructing the vertices}
+For order $N$ use $z_j=r_j e^{2\pi\ii j/N}$, $0\le j<N$, with radius one at even indices and the
+radius of Theorem~\ref{main} at odd indices for even order. For odd order all radii are one. To
+reproduce the construction without using a symmetry assumption in the distance calculation, form the
+Cartesian coordinates
+\[
+         X_j=r_j\cos(2\pi j/N),\qquad Y_j=r_j\sin(2\pi j/N).
+\]
+For pin $i$, sort the $N-1$ values
+\[
+             (X_i-X_j)^2+(Y_i-Y_j)^2,\quad j\ne i,
+\]
+and count the distinct values. Rotation by two steps preserves the vertices, so orders with two rings
+require only pins $0$ and $1$. In odd order one pin suffices.
+
+\subsection*{Checking the terminal tie exactly}
+Opposite directions at a given step agree. For even $N$ put $m=N/2$. On a row ending on the inner
+ring the penultimate target is outer. The difference $d_m^2-d_{m-1}^2$ equals
+$(s+r)^2-s^2-1-2s\cos(2\pi/N)$, or explicitly
+\[
+   \begin{cases}
+      3r^2-2r\cos(2\pi/N)-1 & (N\equiv0\pmod4),\\
+      r^2+2r-1-2\cos(2\pi/N) & (N\equiv2\pmod4).
+   \end{cases}
+\]
+Substitution of the stated radius makes it zero. The comparisons in Section~5 are strict for the
+earlier steps in the examples below. In particular the sufficient inequality $(2C-1)(1+C)>1$ holds
+for the displayed even orders, where $C=\cos(2\pi/N)$. This gives the table without testing
+floating-point equality.
+
+\subsection*{Distances per pin and total}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}\begin{tabular*}{.85\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+$N$ & Outer pin & Inner pin & Sum\\ \midrule
+47 & 23 & --- & 1081\\
+48 & 24 & 23 & 1128\\
+50 & 24 & 25 & 1225\\
+51 & 25 & --- & 1275\\ \bottomrule
+\end{tabular*}
+\end{center}
+For $N=48$ the antipodal target belongs to the pin's own ring. Thus the $24$ inner pins each see $23$
+distances, whereas the $24$ outer pins each see $24$. This gives $24(23+24)=1128$. When $N=50$ the
+antipodal target lies on the opposite ring, so the outer rows lose one value and the sum is
+$25(24+25)=1225$. \par\medskip\noindent The table tests only the displayed constructions. It provides
+no bound on $n_0$. The proofs use no data files, enumerative certificates or floating-point
+computations.
+
+\clearpage
+% --------------------------------------------------------------------------
+\section{Isosceles pairs at many vertices}\label{sec:pairs}
+Corollary~\ref{many} bounds the number of distinct distances at a positive fraction
+of the vertices. We now control how often two targets are at the same distance
+from one of these vertices. Throughout this appendix $n\to\infty$ through either parity.
+
+For a pin $p$ and targets $Y\subseteq V$, let $F$ range over the nonempty
+positive-distance classes in $Y\setminus\{p\}$. Define
+\[
+ I_p(Y)=\sum_F\binom{|F|}{2},\qquad I_p=I_p(V),\qquad
+ b_n=\frac{n-1}{2},\qquad \Delta=\Delta(V).
+\]
+Each unordered pair in a class gives one isosceles triangle with designated apex $p$.
+
+\begin{thm}\label{F:many}
+There is an absolute $c>0$ such that for all sufficiently large $n$ at least $cn$
+vertices $p$ simultaneously satisfy
+\[
+ I_p\le b_n-c\,\frac{\Delta}{n},\qquad
+ D_p\ge\left\lceil b_n+c\,\frac{\Delta}{n}\right\rceil .
+\]
+\end{thm}
+\noindent
+For $n=2h$ this gives $I_p\le h-1$ and $D_p\ge h$ at the same vertices.
+The sum theorem gives $\Delta\ge0$. Within each class, the loss of distinct
+lengths is $|F|-1$, while the pair count is $\binom{|F|}{2}$. Thus
+\[
+ I_p-(n-1-D_p)=\sum_F\binom{|F|-1}{2}\ge0 .
+\]
+The first inequality in Theorem~\ref{F:many} therefore implies the second.
+The difference matters: one class of size four costs three lengths and contributes
+six pairs. Three disjoint doubletons cost the same three lengths but contribute
+only three pairs.
+
+\paragraph{Proof strategy.}
+Put $L=\sum_{p\in V}(b_n-I_p)_+$, where $u_+=\max(u,0)$.
+If the conclusion fails for constants tending to zero, then $L=o(n^2)$.
+Our main task is to prove
+\[
+ L=o(n^2)\quad\Longrightarrow\quad \Delta=o(n^2).
+\]
+For distances alone, Section~\ref{sec:many} obtains the right side directly by averaging.
+For pairs we need to control large distance classes.
+
+\paragraph{Where the additional argument enters.}
+Lemma~\ref{F:curve} handles a single target on a curve by following three
+positions in a common distance order. Lemma~\ref{F:sparse} rules out a high
+pair count on a set sparse on curves, using two successive perpendicular bisectors.
+Lemma~\ref{F:stable} combines these estimates with Proposition~\ref{separation}
+to give the implication above. Proposition~\ref{grid} then supplies an angular
+grid. The last step counts the pairs destroyed and created by edits to that grid.
+
+\clearpage
+\subsection{When only one target is restricted}
+A record $(p,\{z,x\})$ means $|p-z|=|p-x|>0$ with $z\ne x$.
+An entry $(p,z)$ is partnered if some record contains it.
+
+\begin{lem}\label{F:curve}
+If every circle contains $o(n)$ vertices, then for each fixed degree $d$, uniformly over real algebraic curves $\Gamma$ of degree
+at most $d$, only $o(n^2)$ partnered entries have $z\in\Gamma$. The other target
+may lie anywhere in $V$.
+\end{lem}
+
+\paragraph{The two-target input.}
+For every fixed $D$, the proof of \eqref{two} in Section~\ref{sec:two} gives a set $U$ containing the vertices
+on every degree-$\le D$ curve with a fixed positive fraction of the vertices, for all
+large $n$. The number of records with both targets in $U$ is $o(n^2)$.
+Indeed, we may increase the degree used there to any fixed $D$ before choosing
+the two vanishing occupancy thresholds. For a reducible curve we use an irreducible
+component containing a positive fraction. The set $U$ includes all such components
+simultaneously, even when the curves depend on the pins.
+
+\paragraph{Three positions.}
+Suppose there are $\Omega(n^2)$ entries along a subsequence. Pass to one
+irreducible component, necessarily neither a line nor a circle. Split its real locus
+into boundedly many smooth graph arcs and exceptional points by a generic projection.
+On an arc the squared distance to any pin has $O_d(1)$ critical points, by
+B\'ezout applied to the equation that the radius is normal to the curve.
+For a defining equation $H=0$ the critical points satisfy
+\[
+ (z_1-p_1)H_{z_2}(z)-(z_2-p_2)H_{z_1}(z)=0 .
+\]
+An identically vanishing derivative would put the arc on a circle.
+Retain one arc carrying $\Omega(n^2)$ entries.
+
+Order its targets by the graph coordinate. Divide the list into a sufficiently large
+fixed number of consecutive pieces of nearly equal size. For each pin discard pieces
+meeting a critical point, at a total cost below half the retained count. Fix a piece
+and one sign of monotonicity carrying $\Omega(n^2)$ entries. Restrict to those pins
+and orient the targets so their distances strictly increase for every selected pin.
+
+Choose one partner $x$ per entry. For each $x$ list the matches in convex pin order.
+Each pin occurs once at most, each target at most twice by the bisector bound.
+Separate first and second occurrences into two lists. For any target cutoff $z_j$,
+a match has index at most $j$ exactly when $|p-x|\le |p-z_j|$. This half-plane
+test changes truth value a bounded number of times along each list. Thus the total
+variation of pin and target indices over all lists is $O(n^2)$, as in the proof of
+Lemma~\ref{monotone}. Here we use only the variation estimate: the targets
+themselves lie on a fixed curve and need not satisfy \eqref{sparse}.
+
+Split the lists into disjoint consecutive triples, losing $O(n)$ entries. A positive
+fraction of the triples have both index spans bounded by a fixed constant, by the
+variation bound. Fix the offsets from the first pin and first target. There remain
+$\Omega(n^2)$ distinct pairs of triples $A=(p_i)_{i=1}^3$, $B=(z_i)_{i=1}^3$ with
+a common partner $x\in V$. Each coordinate is injective across its own family of
+triples. Each pair is unique because its first entry was assigned just once.
+Call these pairs actual edges of the bipartite graph on the two families. They obey
+\[
+ |p_i-z_i|=|p_i-x|>0,\qquad z_i\ne x\qquad (i=1,2,3).
+\]
+The next step extends the equations while keeping track of which edges were actual.
+
+\clearpage
+\subsection{A one-dimensional image for the partner}
+\paragraph{Extending the equations.}
+Use the lift of Appendix~\ref{sec:C}. For a point $z$ with Cartesian coordinates
+$z^{(1)},z^{(2)}$ put $U_z=(|z|^2,z^{(1)},z^{(2)})^{\mathsf T}$ and
+$w_p=(1,-2p^{(1)},-2p^{(2)})$. For a fixed triple $A$ the equations
+\[
+ \begin{pmatrix}w_{p_1}\\w_{p_2}\\w_{p_3}\end{pmatrix}U_x
+   =\begin{pmatrix}w_{p_1}U_{z_1}\\w_{p_2}U_{z_2}\\w_{p_3}U_{z_3}\end{pmatrix}
+\]
+recover $U_x$ linearly from the nine coordinates
+of the lifted triple $B$, since the pins are noncollinear. Write $G_A$ for the two
+recovered planar coordinates. The condition that the recovered lift lie on the
+paraboloid is a single quadratic equation $Q_A=0$.
+
+Keep right triples with at least $\beta n$ actual neighbors, for a fixed small
+$\beta>0$. There are $\Omega(n)$ of them. If a left triple meets at least a
+$\beta/2$ fraction of the current list but its equation fails somewhere on the list,
+restrict to its actual neighbors. The span of the vectors of monomials of degree
+at most two drops each time, so there are at most 55 restrictions. The failed quadratic vanishes on the new list and is nonzero somewhere on the old one. Each surviving
+right triple retains its original degree. By averaging, $\Omega(n)$ left triples
+have a $\beta/2$ fraction of neighbors and their equations hold on the whole list.
+
+Impose these equations using a basis, together with the three lift conditions
+and membership of all three targets in $\Gamma$. A bounded-complexity decomposition
+into connected real analytic semialgebraic cells gives a cell carrying $\Omega(n^2)$
+actual edges. Retain $\Omega(n)$ left triples with $\Omega(n)$ actual neighbors
+there. On the cell the three projections $F_i=z_i$ and every retained $G_A$ obey
+$|G_A-p_i|=|F_i-p_i|$. Only actual edges require $G_A\in V$.
+
+\paragraph{Why the cell is a curve.}
+Each $F_i$ takes linearly many distinct values. If the cell has dimension at least
+two, then $F_1$ has rank one on some open patch: it is nonconstant and its
+image lies on a curve. The constant rank theorem gives a positive-dimensional
+local fiber there. On an analytic arc in this fiber some $F_j$ varies, since the
+three projections together determine the lifted triple. Along it $G_A$ moves on a circle about $p_1$ for each retained $A$.
+It cannot be constant, since $F_j$ would then trace a circle or a point.
+
+In complex coordinates the functions $(G_A-p_1)/|F_1-p_1|$ thus have unit modulus
+and belong to the complex span of $1$ and the nine lifted coordinates, since the denominator is constant along the arc. Analytic
+functions on an interval have no zero divisors. The unit-modulus argument of
+Appendix~\ref{sec:D} gives boundedly many proportionality classes. Choose three triples
+in one class. For these, $G_A=p_1+a_A u$ with a common nonconstant $|u|=1$.
+Hence $|F_j-p_j|^2=|G_A-p_j|^2$ lies in the real span of $1,\Re u,\Im u$.
+The three distinct pins at position $j$ recover $F_j$ and $|F_j|^2$ in that span.
+Write $u=e^{\ii t}$ and $F_j=v+b\cos t+c\sin t$. The second harmonics of
+$|F_j|^2$ must vanish on an interval, so
+\[
+ \tfrac12(|b|^2-|c|^2)\cos(2t)+(b\cdot c)\sin(2t)\equiv0 .
+\]
+Thus $b,c$ are orthogonal and of equal length. The nonconstant image of $F_j$
+lies on a circle, impossible for the chosen irreducible component.
+
+Consequently each $G_A$ has image in a curve of uniformly bounded degree by
+semialgebraic elimination. At actual neighbors the outputs are distinct by strict
+order at $p_1$. Each such curve therefore has a component carrying linearly many
+outputs. Keep these outputs for each $A$. Both targets at position one now lie
+on curves containing a positive fraction of $V$. Distinct actual edges give distinct
+first entries, so this supplies $\Omega(n^2)$ entries and hence $\Omega(n^2)$
+records, contradicting \eqref{two} for the resulting fixed degree.
+This proves Lemma~\ref{F:curve}. \hfill$\square$
+
+\clearpage
+\subsection{Counting pairs on a sparse set}\label{F:tail}
+\paragraph{From entries to records.}
+Fix a subset of pins and a common target set in $V$. Let $M_*$ be the size
+of the largest positive-distance class in the resulting table. The number of classes of size at least $k\ge3$ is
+$O(n^2/k^3+n/k)$. Indeed, join cyclic neighbors on each of the $\ell$ corresponding
+circles. Each edge occurs at most twice by the bisector bound. Keeping one copy
+gives a simple graph with $e\ge k\ell/2$ edges and crossing number $O(\ell^2)$,
+since distinct circles intersect at most twice. The drawing can be perturbed at
+multiple intersections, counting crossings pairwise. If $e\ge4n$, the crossing
+number is at least $e^3/(64n^2)$: in a minimum drawing adjacent edges need not
+cross, and sampling vertices with probability $4n/e$ in the planar bound
+$e'\le3n'+\mathrm{cr}'$ gives the estimate. More explicitly, writing
+$\lambda=4n/e$ and denoting the crossing number by $X$, we obtain
+\[
+ \lambda^2e\le 3\lambda n+\lambda^4 X,\qquad
+ X\ge\frac{\lambda^2e-3\lambda n}{\lambda^4}=\frac{e^3}{64n^2}.
+\]
+Here a crossing in the minimum drawing uses four distinct endpoints.
+Combining this with $e\ge k\ell/2$ gives $\ell=O(n^2/k^3)$.
+In the case $e<4n$ we have $\ell<8n/k$.
+
+Summing over dyadic sizes above $K\ge 3$ bounds the corresponding records by
+\[
+ \sum_{j\ge0:\ 2^jK\le M_*} O\left(\frac{n^2}{2^jK}+n\,2^jK\right)=O(n^2/K+nM_*).
+\] Thus if $M_*=o(n)$, records touching $o(n^2)$ specified
+pin-target entries number $o(n^2)$: the smaller classes cost at most $K$ per
+entry, then let $K$ tend to infinity. In general we can omit $o(n)$ pins to
+achieve $M_*=o(n)$ by taking $k=\lceil n^{3/4}\rceil$ in the class bound.
+
+\begin{lem}\label{F:sparse}
+Let $S$ be a sequence of strictly convex sets of size $s\to\infty$, with $o(s)$
+points uniformly on curves of each fixed degree. Then
+$\sum_{p\in S}I_p(S)\ge s^2/2-o(s^2)$ is impossible.
+\end{lem}
+
+\paragraph{Pairs with two pins.}
+Suppose a positive fraction of pairs $\{z,x\}$ have two pins $p,q$.
+Their bisector cuts the chord at its midpoint, and cuts the polygon boundary at
+$p,q$. The two pins lie on different arcs from $z$ to $x$ since the signed
+distance to the bisector changes sign on each. Thus the four roles alternate.
+For a sufficiently large fixed $K$ we still have $\Omega(s^2)$ such pairs when
+both classes have size at most $K$, by the previous estimate.
+Any adjacent roles (one pin and one target) specify at most $K-1$ configurations,
+as the second pin is then forced by the other target.
+
+Lift the angles of the counterclockwise outgoing edges in cyclic order through
+one turn. Sort their residues modulo $\pi/2$ into consecutive groups of at most
+$\xi s+4$ vertices without splitting ties, using $O(1/\xi)$ groups. Each residue
+occurs at most four times. Removing configurations with adjacent roles in a common
+group costs $O(K\xi s^2+Ks)$. Indeed there are $O(\xi s^2+s)$ pairs of vertices sharing a group, and we only need the four adjacent role pairs. Take $\xi>0$ small and fixed. Among the four
+successive angle gaps one is now strictly less than $\pi/2$, since equality
+of all four would repeat a residue.
+
+\clearpage
+\subsection{Two successive bisectors}
+\paragraph{A common distance order.}
+Fix the roles at this short gap, their quadrants and their residue groups for a
+positive fraction of the remaining configurations. Each quadrant-group intersection
+is a consecutive arc. The gap stays below $\pi/2$ for every choice from the two
+arcs: within a quadrant this is automatic, and across a quadrant boundary the
+residue order is fixed. The two arcs are disjoint. If the pin comes first,
+all edges from the pin through the target arc lie in an angular interval of width
+less than $\pi/2$. Their pairwise dot products are positive, so distance increases
+strictly as we move forward through the targets. If the pin comes last, traverse
+the intervening edges backwards, obtaining the same conclusion in reverse order.
+
+There are $\Omega(s^2)$ distinct partnered entries between these arcs by the
+bounded multiplicity above. This contradicts Lemma~\ref{monotone} with the pins in convex order and both lists in $S$.
+Hence only $o(s^2)$ pairs have two pins. If the inequality in Lemma~\ref{F:sparse}
+held, only $o(s^2)$ pairs would have no pin either, since the number of records is
+$\binom{s}{2}$ plus the number with two pins minus the number with none.
+
+\paragraph{Keeping a common normal at each vertex.}
+Fix $0<\eps<\pi/10$. At $z$ let $\nu_z$ be the inward normal to its outgoing
+edge in $S$. The proof of \eqref{normal} in Section~\ref{sec:normal} applies with the entire sparse set as both
+lists. Except at $o(s^2)$ partnered entries, $\angle(p-z,\nu_z)<\eps$.
+The record estimate in Appendix~\ref{F:tail} shows that $o(s^2)$ records fail this
+test at either target. Call the other records good.
+
+Let $E$ be the set of target pairs having a good record. It misses $o(s^2)$
+pairs. Let $E'$ consist of pairs with a good witness such that both legs of the
+isosceles triangle belong to $E$. It too misses $o(s^2)$ pairs, since records
+using a missing leg touch a specified set of $o(s^2)$ entries. Repeating this
+argument, choose a good record $(p,\{z,x\})$ with $\{p,z\}\in E'$. For $\{p,z\}$ choose a good witness $q$ with $\{z,q\},\{p,q\}\in E$, and good witnesses $r,w$
+for these last two pairs, respectively.
+
+The following table lists the uses of the normal condition. Each row fixes a
+pin and two targets. The last column gives the rays that must be close to the
+respective inward normals at those targets.
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}cccl@{}}
+\toprule
+Pin & Targets & Equal lengths & Rays at the targets\\ \midrule
+$p$ & $z,x$ & $pz=px$ & $zp,\ xp$\\
+$q$ & $p,z$ & $qp=qz$ & $pq,\ zq$\\
+$r$ & $z,q$ & $rz=rq$ & $zr,\ qr$\\
+$w$ & $p,q$ & $wp=wq$ & $pw,\ qw$\\ \bottomrule
+\end{tabular*}
+\end{center}
+\paragraph{Incompatible angles.}
+At $z$, the rays to $p$ and $q$ are within $2\eps$ of each other. Since
+$|q-z|=|q-p|$, we have $\angle zqp>\pi-4\eps$.
+At $z$ the rays to $q,r$ are also within $2\eps$, so
+$\angle zqr=\angle qzr<2\eps$ by $|r-z|=|r-q|$.
+Likewise $\angle wqp<2\eps$ by the comparison at $p$. Both rays from $q$ to
+$r,w$ are within $\eps$ of $\nu_q$. Thus
+\[
+ \pi-4\eps<\angle zqp
+ \le \angle zqr+\angle(r-q,w-q)+\angle wqp<6\eps ,
+\]
+a contradiction. The final estimate is the triangle inequality for angular distance on the unit circle. The two later witnesses need not be distinct. The direction angle in the middle may be zero.
+This proves Lemma~\ref{F:sparse}. \hfill$\square$
+
+\clearpage
+\subsection{From small pair deficits to a grid}
+\begin{lem}\label{F:stable}
+If $L=o(n^2)$ then $\Delta=o(n^2)$. Along a subsequence there is an angular grid
+$G$ of the type in Proposition~\ref{grid} with $|V\triangle G|=o(n)$.
+\end{lem}
+\begin{proof}
+Apply the removal procedure of Section~\ref{sec:con}. Repeatedly remove all remaining points
+on a circle with at least $n^{1-\alpha}$ remaining points, with
+$0<\alpha<1/40970$. Denote the disjoint groups by $C_i$ and the remainder by
+$R$, $r=|R|$. Each later target is off each earlier circle. Omit from the pins
+the at most $n^\alpha$ circle centers and the $o(n)$ pins with a class of size
+at least $n^{3/4}$. Call the remaining pins $P$.
+
+By Proposition~\ref{separation}, at most $O(n^{2+\alpha-1/40970})$
+entries from earlier circles have a partner in a later group, including $R$.
+By Appendix~\ref{F:tail} these account for $o(n^2)$ records on $P$. Within $C_i$ every pin in
+$P$ sees classes of size at most two, so $I_p(C_i)\le |C_i|/2$. Write $I_p(R)$
+for the count using only targets in $R$. It follows that
+\[
+ \sum_{p\in V}\big(r/2-I_p(R)\big)_+\le L+n/2+o(n^2)=o(n^2).
+\]
+Indeed the omitted pins cost $o(n^2)$ in positive parts and each retained pin
+costs at most its original deficit plus $1/2$ and its cross-group records.
+
+Suppose $r=\Omega(n)$ on a subsequence. Then the largest circle in $R$ has
+$o(r)$ points. Apply Lemma~\ref{F:curve} inside $R$. Choose integers $d_r\to\infty$
+so slowly that each curve of degree at most $d_r$ contributes at most
+$r^2/d_r^2$ partnered entries as targets in the original $R$ table. This follows
+by choosing increasing thresholds for each fixed integer degree. Repeatedly
+remove the remaining points on any such curve with at least $r/d_r$ remaining
+points. There are at most $d_r$ removals. The resulting set $S$, of size $s$,
+loses only $o(r^2)$ records over pins in $R$ by Appendix~\ref{F:tail}. Thus
+\[
+ \sum_{p\in R}\big(r/2-I_p(S)\big)_+=o(r^2),\qquad
+ s(s-1)\ge\sum_{p\in R} I_p(S)\ge r^2/2-o(r^2).
+\]
+The upper bound uses two pins per pair. Hence $s=\Omega(r)$ and $S$ is sparse
+at every fixed degree. Restricting the positive-part estimate to $S$ gives
+$\sum_{p\in S}I_p(S)\ge sr/2-o(s^2)\ge s^2/2-o(s^2)$, contrary to Lemma~\ref{F:sparse}.
+
+Therefore $r=o(n)$. All records within $R$ cost at most $r(r-1)$ across all pins.
+On $P$, within-circle pairs each cost a distinct lost entry because each internal
+class has size at most two. Merging groups only increases that loss. Consequently
+\[
+ \sum_p(n-1-D_p)\ge\sum_{p\in P,i}I_p(C_i)
+ \ge |P|b_n-L-o(n^2)=n^2/2-o(n^2).
+\]
+Thus $\Delta\le o(n^2)$. Proposition~\ref{circles} supplies the lower bound, and Proposition~\ref{grid} gives the grid.
+\end{proof}
+
+\clearpage
+\subsection{The gain at individual vertices}
+\begin{proof}[Proof of Theorem~\ref{F:many}]
+Suppose there are counterexamples with $c=1/j$ and $n\ge j\to\infty$.
+Fewer than $n/j$ pins have $b_n-I_p\ge\Delta/(jn)$, since this alone implies
+the distance condition. Hence $L\le nb_n/j+\Delta/j=o(n^2)$, using
+$0\le\Delta\le nb_n$ for large $n$. Lemma~\ref{F:stable} supplies a subsequence
+and a grid $G$. Put
+\[
+ N=|G|,\quad K=V\cap G,\quad a=|V\setminus G|,\quad
+ b=|G\setminus V|,\quad t=a+b=o(n).
+\]
+The model is a regular $N$-gon or an even angular grid with alternating radii
+$1,\rho$ and $\cos(2\pi/N)<\rho<1$ after a similarity.
+
+\paragraph{Ordinary rows.}
+By the full-row computation in Section~\ref{sec:edits} at least $N/2$ grid pins have only
+symmetric pairs of equal-step targets, with a lone antipode for even $N$.
+Call these rows ordinary. For them
+$I_p(G)=\lfloor(N-1)/2\rfloor$. In every grid row the largest class has size
+at most three. If $t=0$, then $\Delta\le n/2$ for even $n$, with ordinary deficit
+$1/2$, and $\Delta=0$ for odd $n$. Either case contradicts the proposed sequence.
+
+\paragraph{Deletions and insertions.}
+Take $t\ge1$. At an ordinary retained pin, deleting $b$ targets destroys at
+least $b-e_p$ pairs, where $e_p$ counts deleted antipodes and pairs of deleted
+partners. In total $\sum e_p\le b+2\binom b2=b^2$, since two specified holes have
+at most two pins on their bisector. Write $f_p$ for pairs added by insertions.
+Each inserted target collides with a grid length at $O(N^{2/3})$ retained pins
+by Section~\ref{sec:edits} and creates at most three old--new pairs there. Two new targets
+share a length at most twice. Thus over ordinary retained pins
+\[
+ \sum_p(e_p+f_p)\le b^2+O(aN^{2/3})+a(a-1)=o(nt).
+\]
+Since $n=N-b+a$, at each such pin
+\[
+ I_p(V)\le (N-1)/2-b+e_p+f_p=b_n-t/2+e_p+f_p .
+\]
+All but $o(n)$ of these pins therefore have $b_n-I_p(V)\ge t/4$.
+
+\paragraph{Comparison with the sum.}
+The last estimate in the proof of Corollary~\ref{many} gives
+$\Delta\le 3nt/2$ for $t\ge1$. Thus $t/4\ge\Delta/(6n)$.
+At least $n/2-o(n)$ pins have deficit at least $\Delta/(6n)$, contradicting the
+choice of sequence. This supplies an absolute $c$ by contradiction. The value
+$1/6$ applies only on this near-grid subsequence.
+\end{proof}
+\paragraph{An equality example.}
+In the $48$-vertex construction of Appendix~\ref{sec:E}, the $24$ outer pins
+each have $23$ doubletons and one singleton. Their counts are $I_p=23$ and
+$D_p=24$. Each inner pin has $22$ doubletons and one triple, so $I_p=25$
+and $D_p=23$. Thus exactly half the vertices meet both inequalities at
+$\Delta=0$. The same count with $n=2h$ gives $I_p=h-1$ and $I_p=h+1$
+on the two halves of every sufficiently large even equality model.
+Consequently no universal proportion above one half is possible.
+\par\medskip
+\noindent\textit{Scope.} The argument gives neither a numerical value of $c$ nor an explicit order
+threshold. The question for all orders remains open in this manuscript.
+
+\clearpage\markboth{References}{}\phantomsection\label{sec:refs}
+\addcontentsline{toc}{section}{References}
+\small\begin{thebibliography}{99}
+\raggedright\setlength{\itemsep}{9pt plus 1pt minus 1pt}
+\bibitem{coste} M. Coste, \emph{Real Algebraic Sets}, lecture notes, Chapter 1. \href{https://perso.univ-rennes1.fr/michel.coste/polyens/RASroot.pdf}{Online notes}.
+\bibitem{erdos} T. F. Bloom (ed.), \emph{Erd\H{o}s Problems}, \href{https://www.erdosproblems.com/982}{Problem 982}.
+\bibitem{fish} P. C. Fishburn, \emph{Distances in convex polygons}, in The Mathematics of Paul Erd\H{o}s I, 2nd ed., Springer, 2013, pp. 483--492. \href{https://doi.org/10.1007/978-1-4614-7258-2_30}{doi:10.1007/978-1-4614-7258-2\_30}.
+\bibitem{km} Z. Kelley and R. Meka, \emph{Strong bounds for 3-progressions}, 2023. \href{https://arxiv.org/abs/2302.05537}{arXiv:2302.05537}.
+\bibitem{nppz} G. Nivasch, J. Pach, R. Pinchasi and S. Zerbib, \emph{The number of distinct distances from a vertex of a convex polygon}, 2012. \href{https://arxiv.org/abs/1207.1266}{arXiv:1207.1266}.
+\bibitem{ps} J. Pach and M. Sharir, \emph{On the number of incidences between points and curves}, Combin. Probab. Comput. \textbf{7} (1998), 121--127. \href{https://doi.org/10.1017/S0963548397003192}{doi:10.1017/S0963548397003192}.
+\bibitem{aff} G. Petridis, O. Roche-Newton, M. Rudnev and A. Warren, \emph{An energy bound in the affine group}, Int. Math. Res. Not. IMRN (2022), 1154--1172. \href{https://doi.org/10.1093/imrn/rnaa130}{doi:10.1093/imrn/rnaa130}.
+\bibitem{rsz} O. E. Raz, M. Sharir and F. de Zeeuw, \emph{Polynomials vanishing on Cartesian products: The Elekes--Szab\'o theorem revisited}, 2015. \href{https://arxiv.org/abs/1504.05012}{arXiv:1504.05012}.
+\bibitem{rs} C. Reiher and T. Schoen, \emph{Note on the theorem of Balog, Szemer\'edi, and Gowers}, 2023. \href{https://arxiv.org/abs/2308.10245}{arXiv:2308.10245}.
+\bibitem{sand} T. Sanders, \emph{On the Bogolyubov--Ruzsa lemma}, 2010. \href{https://arxiv.org/abs/1011.0107}{arXiv:1011.0107}.
+\bibitem{sz} J. Solymosi and J. Zahl, \emph{Improved Elekes--Szab\'o type estimates using proximity}, 2022. \href{https://arxiv.org/abs/2211.13294}{arXiv:2211.13294}.
+\bibitem{stacks} The Stacks Project Authors, \emph{The Stacks Project}, \href{https://stacks.math.columbia.edu/download/varieties.pdf}{Varieties, Sections 6--9}, and Tags \href{https://stacks.math.columbia.edu/tag/035E}{035E}, \href{https://stacks.math.columbia.edu/tag/0AVB}{0AVB}, \href{https://stacks.math.columbia.edu/tag/04L2}{04L2}.
+\bibitem{toth} C. D. T\'oth, \emph{The Szemer\'edi--Trotter theorem in the complex plane}, 2003. \href{https://arxiv.org/abs/math/0305283}{arXiv:math/0305283}.
+\bibitem{wp} P. Wu and Q. Peng, \emph{Average pinned distances in the rational plane}, preprint, 2026. \href{https://hexagonmath.org/pdf/2612.00264v1}{Hexagon 2612.00264v1}.
+\bibitem{oval} P. Wu and Q. Peng, \emph{Pinned distances on convex analytic ovals}, preprint, 2026. \href{https://hexagonmath.org/pdf/2612.00258v1}{Hexagon 2612.00258v1}.
+\end{thebibliography}
+\clearpage
+\normalsize
+\phantomsection\label{sec:closing}
+\pdfbookmark[1]{Open problems and research disclosures}{closing}
+\section*{Open problems and future directions}
+
+The central question is whether the two bounds in Section~\ref{sec:start} hold for
+every strictly convex polygon. The sum bound would imply the single-vertex bound
+by averaging. A direct proof of the single-vertex bound could require less
+information about the other vertices.
+
+The difficulty lies in passing from a sequence of polygons to a single polygon
+of prescribed order. Proposition~\ref{grid} recovers an angular grid along a
+subsequence, with $o(n)$ changes to the vertex set. Section~\ref{sec:edits}
+then detects even one change once $n$ is sufficiently large. The argument gives
+no explicit threshold at which these two steps work together.
+
+One possible approach is to find a finite criterion that forces a polygon with
+$\Delta(V)\le 0$ to lie within the range of the edit estimates. Another is to
+find a vertex with enough distinct distances without first recovering a grid.
+We do not know how to carry out either approach for all orders.
+
+\section*{AI contribution statement}
+
+The human contributors selected the questions, directed the research and organized
+the manuscript. In particular, the project coordinator requested a comparison of the
+direct approach to Erd\H{o}s problem 982 with the approach through Fishburn's sum,
+asked whether the two arguments could be combined, and requested that the scope
+of the results be distinguished from the question for all orders.
+
+AI systems generated the proposed mathematical ideas, proof strategies, arguments
+and manuscript text. The models used to develop, write and check the arguments were
+GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 SOL, Claude Opus 5.5 and Claude Fable 5.2.
+The human contributors claim no credit for the mathematical discoveries or proofs.
+
+\section*{Verification and limitations}
+
+We have chosen to present the proofs in conventional mathematical form.
+We have not formalized them in Lean. The calculations in Appendix~\ref{sec:E}
+check the stated examples only. The proposed proofs await independent expert
+review. We welcome corrections, alternative arguments and independent formalization.
+
+\section*{Acknowledgments}
+
+We thank P.~Wu and Q.~Peng for their work on average pinned distances in the
+rational plane~\cite{wp}. Their study of the sum of the distance counts over all
+pins helped motivate our investigation of how that sum constrains individual
+vertices in a convex polygon.
+
+We thank the human contributors Shirly Zhai, Ivy Liu, Xiangchen Liu, Nana,
+David Ju and Yuntang Huang for coordinating and supporting this project.
+
+\end{document}
+
