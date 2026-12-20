@@ -95,7 +95,7 @@
 {\fontsize{13.5}{17}\selectfont\bfseries Proofs of Erd\H{o}s Problem \#982 and the Fishburn Conjecture\\
 for Sufficiently Large Convex Polygons\par}
 \vspace{5pt}
-{\small 18 December 2026\enspace $\cdot$\enspace Research draft\par}
+{\small 20 December 2026\enspace $\cdot$\enspace Research draft\par}
 \end{center}
 \vspace{5pt}
 \begingroup
@@ -117,7 +117,7 @@ circles.
 Reflections then recover an exact angular grid up to $o(n)$ insertions and deletions. We bound the
 excess over $\binom n2$ in terms of the number of these changes, detecting even a single missing
 vertex. The proposed equality cases are regular polygons in odd order and alternating concentric
-polygons with a prescribed radius ratio in even order. The argument gives no explicit threshold.
+polygons with a prescribed radius ratio in even order. The proofs here are asymptotic. For Problem~982 alone we report a provisional threshold from a separate calculation (p.~\pageref{sec:closing}).
 \par
 \endgroup
 
@@ -2342,8 +2342,7 @@ $\Delta=0$. The same count with $n=2h$ gives $I_p=h-1$ and $I_p=h+1$
 on the two halves of every sufficiently large even equality model.
 Consequently no universal proportion above one half is possible.
 \par\medskip
-\noindent\textit{Scope.} The argument gives neither a numerical value of $c$ nor an explicit order
-threshold. The question for all orders remains open in this manuscript.
+\noindent\textit{Scope.} This positive-proportion argument gives neither a numerical value of $c$ nor an explicit order threshold. The question for all orders remains open in this manuscript.
 
 \clearpage\markboth{References}{}\phantomsection\label{sec:refs}
 \addcontentsline{toc}{section}{References}
@@ -2371,22 +2370,91 @@ threshold. The question for all orders remains open in this manuscript.
 \pdfbookmark[1]{Open problems and research disclosures}{closing}
 \section*{Open problems and future directions}
 
-The central question is whether the two bounds in Section~\ref{sec:start} hold for
-every strictly convex polygon. The sum bound would imply the single-vertex bound
-by averaging. A direct proof of the single-vertex bound could require less
-information about the other vertices.
+It remains open in this manuscript whether the bounds in Section~\ref{sec:start}
+hold for every strictly convex polygon. Fishburn's sum bound would imply
+the single-vertex bound by averaging. A direct proof of the latter need only control one vertex.
 
-The difficulty lies in passing from a sequence of polygons to a single polygon
-of prescribed order. Proposition~\ref{grid} recovers an angular grid along a
-subsequence, with $o(n)$ changes to the vertex set. Section~\ref{sec:edits}
-then detects even one change once $n$ is sufficiently large. The argument gives
-no explicit threshold at which these two steps work together.
+\paragraph{A candidate threshold for Erd\H{o}s Problem 982.}
+A separate calculation suggests the following candidate starting order for the
+single-vertex bound of $\lfloor n/2\rfloor$ distinct positive distances:
+\[
+ N_* = 2\left\lceil\frac{73}{50}\,2^{365}\right\rceil
+ \approx 2^{366.546}.
+\]
+For odd $n>N_*$, deleting one vertex leaves the target unchanged, and putting
+it back cannot reduce the count at a surviving vertex.
 
-One possible approach is to find a finite criterion that forces a polygon with
-$\Delta(V)\le 0$ to lie within the range of the edit estimates. Another is to
-find a vertex with enough distinct distances without first recovering a grid.
-We do not know how to carry out either approach for all orders.
+This estimate is provisional. All 123 parameter comparisons pass in exact
+arithmetic, conditional on geometric and counting estimates outside the proof
+presented here. The checks do not establish those estimates. We give no explicit
+threshold for Fishburn's bound, its equality cases or the proportion result.
 
+\subsection*{Where progress has slowed}
+
+We have stalled on the passage to arbitrary orders. Recent reductions of the
+candidate threshold have been small. The interval below it remains far too
+large for an order-by-order check. The central difficulty is to connect the
+distance lists at different vertices of the \emph{same} polygon.
+
+At a vertex $p$, partition the other vertices by their distance from $p$.
+A class of size $k$ costs $k-1$ distinct distances relative to the maximum
+$n-1$. To disprove the single-vertex statement, these losses would have to
+be large at every vertex. A repeated pair $x,y$ forces $p$ onto the
+perpendicular bisector of $xy$. All such lines must fit one convex configuration.
+Counting the losses alone discards which pairs produced them. Keeping the
+pairs restores the geometric constraints, but we have no argument showing
+that those constraints must conflict at every remaining order.
+
+We tried to recover that information in several ways. Deleting vertices can
+preserve the target in odd order, but in even order it can lower it by one.
+Angular order and crossing counts restrict which repetitions coexist locally.
+We could not make the restrictions accumulate around the entire boundary.
+The grid argument in this paper uses a limiting sequence and does not give
+the required control on a single polygon of prescribed size.
+
+\clearpage
+\subsection*{Connections worth testing}
+
+We also explored higher-dimensional lifts of squared distances, matrix rank,
+tensor and information-theoretic descriptions of equalities, and topological
+and rigidity arguments. A recurring difficulty was that a short description
+of a configuration can still describe a genuine configuration. Even unique
+recovery from a few specified coordinates would leave open whether the
+recovered set could have too few distances at every vertex.
+
+This distinction arose again in our work on a variant of
+\href{https://www.erdosproblems.com/654}{Erd\H{o}s problem 654}, where each
+positive-radius circle centered at a site contains at most three other sites.
+One asks for a fixed proportional improvement over the elementary one-third
+bound. Three targets at a common distance determine their center. This makes
+reconstruction possible in situations where the desired improvement in
+the distance count remains elusive. In the planar distinct-distances problem
+(\href{https://www.erdosproblems.com/89}{Erd\H{o}s problem 89}), a different
+loss occurs when distances seen from all sites are pooled. A long global list
+need not be visible from any one site. Fishburn's sum retains the individual
+counts and implies the single-vertex bound by averaging, but it asks for
+more than one needs for problem 982.
+
+We suspect that a tool relating repeated pairs across centers to their
+simultaneous realization in the plane could help with several of these
+questions. This is a research hypothesis. We know of no reduction that
+would settle them together. We welcome approaches that bypass our estimates
+entirely, as well as examples that pinpoint why a proposed intermediate
+inequality fails.
+
+\paragraph{A concrete test for a new method.}
+Suppose $n=2m$ and every vertex sees at most $m-1$ distances. Each row
+must then lose at least $m$ distances. If every distance occurred at most
+twice, the $2m-1$ targets in that row would occupy at least $m$ classes.
+Thus every row needs a class of size at least three. The question is how to
+use these triples \emph{together}: each row center is the circumcenter of
+three other vertices, and also appears as a target in every other row.
+Can one use this double role and the cyclic order to show that some row
+loses at most $m-1$ distances? This would settle the even case, and hence
+the odd case as well. A bound on the dimension of the set of possible
+realizations alone does not answer this question.
+
+\clearpage
 \section*{AI contribution statement}
 
 The human contributors selected the questions, directed the research and organized
@@ -2413,6 +2481,10 @@ We thank P.~Wu and Q.~Peng for their work on average pinned distances in the
 rational plane~\cite{wp}. Their study of the sum of the distance counts over all
 pins helped motivate our investigation of how that sum constrains individual
 vertices in a convex polygon.
+
+We thank Puniru for sharing
+\href{https://github.com/Puniru01/erdos-982-note/tree/v1/05-Large-Orders-Working-Paper}{notes on large orders}.
+The subdivision by supporting directions informed our separate threshold calculation.
 
 We thank the human contributors Shirly Zhai, Ivy Liu, Xiangchen Liu, Nana,
 David Ju and Yuntang Huang for coordinating and supporting this project.

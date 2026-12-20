@@ -2,9 +2,15 @@
 
 [Read the manuscript](Pinned-distances.pdf) · [Download the LaTeX source](main.tex) · [Erdős problem 982](https://www.erdosproblems.com/982)
 
-**Research draft · 18 December 2026 · 44 pages**
+**Research draft · 20 December 2026 · 46 pages**
 
-The proposed proofs concern **sufficiently large orders**. The threshold is not explicit. The arguments await independent expert review and have not been formalized in Lean.
+The proposed proofs concern **sufficiently large orders**. The separate estimate $n \ge 2\lceil (73/50)2^{365}\rceil$ is provisional and concerns Erdős Problem #982 only. The paper does not establish a numerical threshold for Fishburn’s sum bound. The arguments await independent expert review and have not been formalized in Lean.
+
+## What remains open
+
+Progress toward arbitrary orders has slowed. Pages 44–45 explain why we cannot yet turn the local repetitions into a contradiction for one polygon, and why related questions about Erdős #654 and #89 may suggest useful tools. We welcome independent methods and counterexamples to intermediate claims.
+
+[Download the parameter checks](threshold-checks.zip) and extract the archive. Run `python3 check_R221_angles.py` and `python3 check_R221_C.py` in that directory with Python 3.9 or later and assertions enabled. These scripts reproduce finite comparisons under geometric assumptions outside the manuscript. They do not verify the full proof. The archive contains the expected output. The supporting-direction argument draws on [Puniru’s notes](https://github.com/Puniru01/erdos-982-note/tree/v1/05-Large-Orders-Working-Paper).
 
 ## The question
 
@@ -28,7 +34,7 @@ Averaging would give a vertex with at least $\lfloor n/2\rfloor$ distinct distan
 | 14–34 | Supporting estimates in Appendices A–D |
 | 35 | Reproduction of the extremal counts |
 | 36–42 | A stronger estimate for isosceles pairs. Sections 1–6 do not use Appendix F. |
-| 43–44 | References, open problems, AI disclosure and acknowledgments |
+| 43–46 | References, open problems, AI disclosure and acknowledgments |
 
 ## Rebuilding the paper
 
@@ -42,7 +48,7 @@ The source includes the figures and bibliography. No external data, figure files
 
 ## Provenance and feedback
 
-AI systems generated the proposed mathematical ideas, arguments and text under human direction. Page 44 describes the models and human contributions. The human contributors claim no credit for the mathematical discoveries or proofs.
+AI systems generated the proposed mathematical ideas, arguments and text under human direction. Page 46 describes the models and human contributions. The human contributors claim no credit for the mathematical discoveries or proofs.
 
 Independent scrutiny is welcome. When reporting a potential gap, please identify the page and statement, the inference in question, and any extra hypothesis it appears to require.
 
