@@ -16,7 +16,7 @@
 \colorlet{steel}{black!68}
 \colorlet{hair}{black!36}
 \usepackage[unicode,hidelinks,
- pdftitle={Proofs of Erd\H{o}s Problem \#982 and the Fishburn Conjecture for Sufficiently Large Convex Polygons},
+ pdftitle={Proofs of Erdos Problem \#982 and the Fishburn Conjecture for Sufficiently Large Convex Polygons},
  pdfsubject={Fishburn's sum conjecture and Erdos problem 982 for sufficiently large orders (integrated research draft)},
  pdfauthor={},bookmarksnumbered=true]{hyperref}
 \ifPDFTeX
@@ -95,7 +95,7 @@
 {\fontsize{13.5}{17}\selectfont\bfseries Proofs of Erd\H{o}s Problem \#982 and the Fishburn Conjecture\\
 for Sufficiently Large Convex Polygons\par}
 \vspace{5pt}
-{\small 20 December 2026\enspace $\cdot$\enspace Research draft\par}
+{\small 24 December 2026\enspace $\cdot$\enspace Research draft\par}
 \end{center}
 \vspace{5pt}
 \begingroup
@@ -117,14 +117,14 @@ circles.
 Reflections then recover an exact angular grid up to $o(n)$ insertions and deletions. We bound the
 excess over $\binom n2$ in terms of the number of these changes, detecting even a single missing
 vertex. The proposed equality cases are regular polygons in odd order and alternating concentric
-polygons with a prescribed radius ratio in even order. The proofs here are asymptotic. For Problem~982 alone we report a provisional threshold from a separate calculation (p.~\pageref{sec:closing}).
+polygons with a prescribed radius ratio in even order. The proofs here are asymptotic. Separate computations suggest provisional thresholds for both inequalities (pp.~\pageref{sec:I}, \pageref{sec:closing}).
 \par
 \endgroup
 
 \pdfbookmark[1]{Contents}{outline}
 \begin{center}\scshape Contents\end{center}
 \newcommand{\entry}[3]{\noindent\hyperref[#3]{\makebox[1.6em][l]{#1}#2}\hfill\pageref{#3}\par}
-\begingroup\small\setlength{\parskip}{0pt}\setlength{\baselineskip}{11.8pt}
+\begingroup\small\setlength{\parskip}{0pt}\setlength{\baselineskip}{11pt}
 \leftskip=2.2em\rightskip=2.2em
 \entry{1}{The sum bound and its equality cases}{sec:start}
 \entry{2}{A gain in the absence of a large circle}{sec:gain}
@@ -139,6 +139,9 @@ polygons with a prescribed radius ratio in even order. The proofs here are asymp
 \entry{D}{Separating circular targets}{sec:D}
 \entry{E}{Reproducing the extremal counts}{sec:E}
 \entry{F}{Isosceles pairs at many vertices}{sec:pairs}
+\entry{G}{Restrictions on a possible counterexample}{sec:G}
+\entry{H}{Finite stability and reconstruction}{sec:H}
+\entry{I}{A conditional estimate for Fishburn's sum}{sec:I}
 \entry{}{References}{sec:refs}
 \entry{}{Open problems and research disclosures}{sec:closing}
 \endgroup
@@ -367,7 +370,7 @@ Cut the cyclic vertex order into $b$ consecutive parts of size at most $\lceil n
 For each $z$ discard pins in its own part or in a part meeting more than one direction bin
 as seen from $z$. The rays from $z$ to successive vertices turn monotonically through at
 most $\pi$, so only $O_\theta(1)$ parts are discarded per $z$. Choose $b$ fixed and large
-enough that at least half the exceptions survive.
+enough that no fewer than half the exceptions survive.
 
 Fix the two distinct parts and bins $I,J$ for $e_z,p-z$, respectively, retaining
 $\Omega_{\delta,\theta}(n^2)$ exceptions by pigeonholing. Let $Z,P$ be the participating
@@ -2344,6 +2347,347 @@ Consequently no universal proportion above one half is possible.
 \par\medskip
 \noindent\textit{Scope.} This positive-proportion argument gives neither a numerical value of $c$ nor an explicit order threshold. The question for all orders remains open in this manuscript.
 
+
+\clearpage
+\section{Restrictions on a possible counterexample}\label{sec:G}
+\noindent\textit{Status.} Appendices G and H present additional arguments for independent review.
+Neither enters the proof of the asymptotic results or the single-vertex threshold calculation.
+
+\subsection{Targets with frequent partners}
+Let $V$ consist of $n=2m\ge6$ vertices in strictly convex position. Suppose every vertex determines at most $m-1$ distinct positive distances. Let $H$ consist of targets that share a distance with another target at more than $m$ observers. Write $h=|H|$ and let $d_p$ count distinct positive distances from $p$ to $H$.
+
+Each target outside $H$ occupies a singleton class at least $m-1$ times. Subtracting these disjoint classes from the total gives $A=\sum_p d_p\le h(m-1)$. If $H$ were empty, these singleton classes would exhaust all classes, impossible since each observer sees $2m-1$ targets.
+
+For each positive distance class meeting $H$, write $a$ for its occupancy in $H$. Put $R=\sum(a-2)(a-3)/2$ and $W=h(h-1)-\sum\binom a2$. The first is nonnegative by integrality. The second counts missing witnesses because a perpendicular bisector contains at most two vertices. Expanding and using $\sum a=h(n-1)$ gives
+
+$$
+h(h-m-2)=W+R+3(h(m-1)-A).
+$$
+
+Thus $h\ge m+2$. At equality at least $2h-n$ polygon edges have both endpoints in $H$. The bisector of each crosses the boundary at the edge midpoint, losing one possible vertex witness. Thus $W>0$, a contradiction. In particular $h\ge m+3$ and $Z=h(n-1)-2A\ge h$.
+
+\subsection{A proposed circle exclusion}
+
+\noindent For any strictly convex $V$ and subset $H$ with $h>n/2$, $h\ge3$ and $Z\ge h$, we propose that every circle misses more than $10^{-7}h$ targets of $H$. Here $Z$ uses the same positive-distance convention. Explicitly,
+\[
+ Z=\sum_{p\in V}\big(h-\mathbf1_{p\in H}-2d_p\big).
+\]
+Each class of $j$ targets contributes $j-2$. The majority set above meets the hypotheses. We have no converse concentration theorem.
+
+\paragraph{Reflection and rotation.} Normalize the circle to unit radius. Suppose it misses $t\le10^{-7}h$ targets. If $t=0$, each observer other than the center has at most two targets per distance, and the center contributes at most $h-2$ to $Z$. Thus $t\ge1$ and $h\ge10^7$. Write $E$ for the $a=h-t$ retained angles. At a noncentral observer let $l_p$ count singleton classes restricted to $E$, omitting the observer itself. Its contribution to $Z$ is at most $t-l_p$. Allowing $h$ for a possible center yields $\sum l_p\le nt$.
+
+Take $\delta=10^{-6}$. All but at most $0.2h+1$ observers are noncentral with $l_p\le\delta h$. Each such good direction $\theta$ reflects all but $\delta h$ members of $E$ back into $E$. Let $D$ be the good doubled directions modulo $2\pi$ and $B=D-D$. Each diameter line contains at most two vertices, so $|B|\ge|D|>0.399h$. Following Section~\ref{sec:grid} of the manuscript, a shift in $jB$ loses at most $2j\delta h$ points by composition. Counting all ordered differences gives $|9B|\le a^2/(a-18\delta h)<1.00002h$. In a shortest sum of at least nine terms from $B$, the prefixes of lengths 0, 3 and 6 have disjoint translates of $B$, since any intersection shortens the sum. These translates lie in $9B$, contradicting the size bound. Hence $Q=8B$ is the entire generated subgroup, cyclic of order $q$.
+
+\par For coset occupancies $f$, averaging losses over $Q$ gives $\sum f(q-f)/q\le16\delta h$. Filling majority cosets and emptying the others changes at most $32\delta h$ positions. One or two cosets remain since $q>0.399h$. Each contains a good retained observer, as $q-32\delta h>0.2h+1$. Their doubled angles agree modulo $Q$. Since the quotient circle has just one nonzero element of order two, two distinct retained cosets differ by a half step. The resulting regular grid $G$ has $N=q$ or $2q$ positions with $0.99996h<N<1.00004h$. All good directions belong to a translate of the mesh $\pi/q$ and their reflections preserve $G$.
+
+\paragraph{Radial control.} Let $K=H\cap G$ and $u=h-|K|\le0.000033h$. The largest gap of $K$ is at most $\gamma=(32\delta h+1)2\pi/N<0.00025$. Its hull contains the disk of radius $\cos(\gamma/2)$. For a vertex in a gap starting at $A$, take the chord from the predecessor of $A$ to $A$. The vertex is on its inner side by convex order, and its direction is within $3\gamma/2$ of the outward normal. Thus all vertex radii satisfy $\cos(\gamma/2)\le r\le1/\cos(3\gamma/2)$ and $|r-1|<10^{-7}$. Each ray contains at most one vertex. The reciprocal radial function is 2-Lipschitz in angle, being the maximum of scalar products with unit edge normals divided by the corresponding supporting distances from the origin.
+
+\paragraph{Local coincidences.} Fix $x=(b,\phi)$ in polar coordinates in $H\setminus K$. Count observers where its distance equals a positive distance to $K$. If $b=1$, reflection excludes every good observer. Otherwise discard the bad observers and those good directions with $|\sin(\theta-\phi)|<0.1$. The latter cost at most $4\arcsin(0.1)N/\pi+2$ directions. Divide the two remaining arcs into at most $N/16+2$ intervals of length at most $32\pi/N$.
+
+At a coincidence write $\alpha=\theta-\phi$. The unsigned angle $v$ between the observer and the grid target satisfies
+
+$$
+\cos v=b\cos\alpha+(1-b^2)/(2r).
+$$
+
+By reflection $z=\theta-\operatorname{sgn}(\sin\alpha)v$ is also a grid angle. On each interval take a continuous lift of the angles. Between two hits in one interval interpolate $1/r$ linearly. Its slope has magnitude at most 2. The cosine differs from $\cos\alpha$ by less than $3\cdot10^{-7}$, hence $\sin v>0.099$. Differentiating and using the difference of squares gives
+
+$$
+|z'|\le(6\cdot10^{-7}/0.099+|b-1|+|1-b^2|)/0.099<0.001.
+$$
+
+Consequently the two lifted grid angles differ by less than one mesh step and coincide modulo a revolution. All hits in this interval lie on the perpendicular bisector of $x$ and one fixed grid point. The point need not be retained. Reflection in the observer's radial line preserves its distance to the observer, and $b\ne1$ ensures that it differs from $x$. There are at most two. The total is bounded by $0.2h+1+4\arcsin(0.1)N/\pi+2+2(N/16+2)<0.46h$.
+
+\paragraph{Summation.} The excess for $K$ alone is nonpositive. Each new positive entry initially costs one unit of excess, with two units restored for each entry sharing a retained length. Other savings are at most two units per equal pair per observer, each pair having at most two observers. Thus
+
+$$
+Z\le-u(n-1)+0.92hu+4\binom u2\le0,
+$$
+
+contrary to the hypothesis.
+
+\clearpage
+\section{Finite stability and reconstruction}\label{sec:H}
+\subsection{Two counts in cyclic order}
+Write $P_0,\ldots,P_{n-1}$ counterclockwise, with $n=2m\ge80$, and take indices modulo $n$.
+In row $i$, step $j$ consists of the targets $i\pm j$ for $1\le j\le m$,
+with the last target taken once. Let $M$ count the steps over all rows
+whose two distances differ. If a length occurs at $k$ distinct steps
+of a row, charge $k-1$ to $C$. Summing first within steps and then
+identifying lengths across steps gives
+\[
+ S=\sum_i D_i=nm+M-C.
+\]
+\begin{prop}[Proposed finite criterion]
+If $M<n^2/40$ or $C\le n^2/40+n/2$, then $S\ge\binom n2$.
+Consequently a counterexample to Problem~982 in this range requires
+both $M\ge n^2/40$ and $C\ge n^2/40+n$.
+\end{prop}
+The identity handles $M\ge n^2/40$ under the second condition.
+We prove the remaining case in three steps.
+
+\paragraph{From two reflections to a rotation.}
+Let $R_i$ reflect in the line through $P_i,P_{i+m}$.
+Write $e_i$ for the number of indices $j$ with $R_iP_j\ne P_{2i-j}$.
+The two fixed indices are automatic. For any other pair of mirror indices,
+equalities at both pins determine the perpendicular bisector.
+Each split affects two indices and two choices of axis label, so
+$\sum e_i\le4M$.
+
+For each $k$ modulo $m$ choose $i$ with $e_i+e_{i+k}\le b=8M/n<n/5$.
+Then $S_k=R_{i+k}R_i$ sends $P_j$ to $P_{j+2k}$ except at most $b$ times.
+The maps $S_kS_l$ and $S_{k+l}$ agree on at least $n-3b$ vertices,
+so they agree everywhere. Only $S_0$ is the identity, since any other
+shift moves every index. Thus $S_1$ is a rotation of order $m$ about a point $O$.
+
+\paragraph{Recovering the two orbits.}
+In each parity choose a base $a$ and put $Q_{a+2k}=S_kP_a$.
+Averaging over the $m$ bases of each parity and adding the two averages
+gives at most $\sum_k b/m=b$ mismatches. The best choices therefore have
+$t\le b$ mismatches in total. Each orbit contains at least two correct
+points, so neither radius vanishes.
+
+Write the rotation angle $2\pi q/m$ with $1\le q<m$. In the better parity
+there are $u\le t/2<m/5$ errors. At least $m-2u$ consecutive pairs survive.
+Their forward arcs on the orbit circle are disjoint by convex order and each
+uses $q$ grid steps. Thus $q(m-2u)\le m$, forcing $q=1$.
+
+\clearpage
+\paragraph{Aligning the phases.}
+Choose $i$ with $e_i\le4M/n$. The reflection sends $Q_j$ to $Q_{2i-j}$
+at more than $n/2$ indices, since at most $e_i+2t$ fail. Both parities
+occur and one contributes at least three points. Their circle determines
+$O$, so $R_i$ fixes $O$. On either orbit one correct image now suffices
+because reflection conjugates a rotation to its inverse.
+
+Put $\delta=2\pi/n$. The angles of $Q_j$ have form $j\delta+\alpha$
+or $j\delta+\beta$ according to parity. The common axis gives
+$\alpha=\beta\bmod\pi$. The surviving even orbit has maximum gap
+at most $(t+1)2\pi/m<\pi$, so $O$ is interior and polar order agrees
+with boundary order. Some even--odd--even triple survives since $2t<m$.
+Its middle ray rules out a phase shift of $\pi$. A surviving triple
+with the smaller radius in the middle similarly puts that point beyond
+the chord of its neighbors. After scaling, the radii are $1$ and
+$r$ with $\cos\delta<r\le1$.
+
+\paragraph{Reducing the mismatch count.}
+For a changed index $x$, exclude pins $x,x+m$, the $t$ changed pins,
+and pins whose opposite target $2i-x$ is changed and differs from $x$.
+There are at most $2+t+2(t-1)=3t$ exclusions. An unsplit step at a
+remaining pin places it on the bisector of $P_x,Q_x$, possible at most twice.
+Every counted split has just one changed target. Hence
+\[
+ M\ge t(n-3t-2).
+\]
+The concave right side exceeds $n^2/40$ at both $n/32$ and $n/5$
+for $n\ge80$. Thus $t<n/32$. As sets, the template and the polygon
+differ by $d\le t$ deletions and $d$ insertions. In particular $d+1\le n/24$,
+using $d\le2$ below 96.
+
+\subsection{The angular estimate}
+We give the part of Puniru's inserted-point argument \cite[Chapter 7]{puniru}
+needed here, with the gap condition explicit. Take $d\ge1$ and put
+$\Gamma=(d+1)\delta\le\pi/12$, $c=\cos\delta$. The retained rays leave
+gaps at most $\Gamma$. Their convex hull contains the disk of radius
+$c\cos(\Gamma/2)$ by projection in each direction. An inserted point
+has radius $\rho$ greater than this bound. Take its nearest retained ray,
+at separation $\alpha\le\Gamma/2$, and the next retained ray on the
+opposite side of that ray, at separation $\psi\in[\delta,\Gamma]$ from it.
+The inserted point is on the inner side of the chord through those retained
+points. With the nearer ray at zero and the other at $-\psi$, their radii
+$R,T$ give
+\[
+ \rho^{-1}>
+ \frac{\sin(\psi+\alpha)}{R\sin\psi}
+ -\frac{\sin\alpha}{T\sin\psi}
+ \ge\cos\alpha-\sin\alpha\,\frac{\sec\delta-\cos\psi}{\sin\psi}.
+\]
+
+\clearpage
+The quotient increases with $\psi$ since its derivative is
+$(1-\sec\delta\cos\psi)/\sin^2\psi$. Hence
+\[
+ \rho^{-1}>\frac{1+2\cos\Gamma-\sec\delta}{2\cos(\Gamma/2)}.
+\]
+The numerator exceeds $15/8$ since $\delta\le\pi/40$. Thus $\rho<16/15$.
+For a template radius $s\in[c,1]$ we have $|\rho-s|\le6\Gamma^2/5$.
+Indeed, subtracting $c$ from the upper bound for $\rho$ gives numerator
+$2(\cos(\Gamma/2)-\cos\Gamma)+(1-c)(1+2\cos\Gamma)$,
+at most $(3/4+3/2)\Gamma^2$. The lower bound follows from
+$1-c\cos(\Gamma/2)\le5\Gamma^2/8$.
+
+Suppose a retained pin of radius $a$ sees an insertion and a template
+point at equal distance. Reflect the latter about the pin's radial line
+if needed to put both targets on the same side. This preserves the template.
+For their angular separation $\beta$, the absolute difference of the cosines
+of the two unsigned angles from the pin ray is at least $1-\cos\beta$
+by the sine product identity. The cosine law now gives
+\[
+ 1-\cos\beta\le\frac{(s+\rho+2a)|s-\rho|}{2as}<2.7\Gamma^2 .
+\]
+Since $1-\cos(5\Gamma/2)>3\Gamma^2$ by the fourth-order Taylor bound,
+the reflected candidates lie in an open arc of length $5\Gamma$.
+It contains at most $5(d+1)$ positions. Each candidate and the insertion
+have at most two bisector witnesses. Thus at most $10(d+1)$ retained
+pins per insertion lose a new length to a template length.
+
+\paragraph{Completing the finite criterion.}
+In the full template steps $1,\ldots,m-1$ have strictly increasing lengths.
+Indeed for a pin of radius $a$, the squared length
+$L_s(j)^2=a^2+s^2-2as\cos(j\delta)$ increases weakly with $s\in[c,1]$
+for $j\ge1$, and
+\[
+ L_c(j)^2-L_1(j-1)^2=\sin\delta\,(2a\sin(j\delta)-\sin\delta)>0
+ \qquad(1\le j<m).
+\]
+Step $m$ exceeds $m-2$ by equal target radii. It can tie only with
+$m-1$, and only when the last target is on the inner orbit.
+Thus at least half the rows have $m$ lengths and the rest have at least $m-1$.
+This proves the bound if $d=0$.
+
+Deleting rows costs at most $dm$. In surviving rows at most $2d$
+singleton lengths disappear, since a singleton target lies on the pin diameter.
+Each lost nonsingleton length consumes a deleted pair, costing at most
+$2\binom d2$ in total. Inserting targets adds at least
+$d(n-d)-10d(d+1)-2\binom d2$ lengths there. Each new pin sees
+at least $(n-d)/4$ lengths on the retained set by intersection with
+two circles centered at $O$, which is interior. Altogether
+\[
+ S-\binom n2\ge d(3n-53d-40)/4>0.
+\]
+
+\clearpage
+\subsection{Recovering gaps from equality data}
+Assume an even template of unknown size $N\ge80$ as above, with
+$d<N/32$ missing positions and $e\le N/24$ added points.
+The input consists of cyclic order and the partition of each row by
+equal positive lengths. Labels may be renamed independently in each row.
+We seek the retained points and the number of vacant positions between
+successive retained points, up to a choice of origin.
+
+\paragraph{Identifying retained targets.}
+Put $r=N-d$. A retained target has a partner at no fewer than $r-2-2d$
+pins, excluding itself, its opposite and up to two pins per missing mirror.
+This exceeds $(r+e)/2$. For an insertion the angular estimate applies
+also when $d=0$ (the same calculation with $\Gamma=2\pi/N$).
+At most $10(d+1)$ retained pins supply an old partner. Other insertions
+supply at most $2(e-1)$ more, and there are at most $e-1$ other new pins.
+The total is at most $10d+3e+7<(r+e)/2$. Indeed $21d+5e+14<N$
+by the stated bounds for $N\ge104$. Below 96 use $d\le2,e\le3$.
+At 96 use $d\le2,e\le4$, and from 98 through 102 use $d\le3,e\le4$.
+Thus the majority test in Appendix~\ref{sec:G} recovers the retained set.
+
+\paragraph{Recovering the lengths.}
+Restrict all retained rows to retained targets. In two-element classes
+call the targets partners. A fixed target has the correct mirror partner
+except in at most $2d+4$ rows. These exceptions allow its own row,
+the opposite row, the two rows adjacent to the opposite, and rows with
+a missing mirror. The last-step tie described above is covered by these exclusions.
+
+For consecutive retained targets $a,b$, each retained pin votes using
+the forward arc from the partner of $b$ to the partner of $a$.
+Abstain if either is unavailable. All majorities are taken over all $r$ pins.
+\begin{enumerate}
+\item Assign length one if the reflected endpoints are consecutive in
+more than half the rows. A unit arc receives at least $r-4d-8$ correct votes.
+For a longer arc fix one internal grid position. At most $2d$ further rows
+miss its mirror, so at least $r-6d-8$ votes have an intervening point.
+\item When all component lengths of a reflected arc are known, vote their sum.
+Assign a length on a strict majority. For an arc of length $l>1$,
+at least $r-6d-8>r/2$ rows split it into shorter arcs by the preceding
+argument. Induction on $l$ proves recovery. Incorrect mirrors cannot
+form a majority.
+\end{enumerate}
+The lengths sum to $N$. Subtracting one from each gives the vacant counts.
+This argument assumes the template proximity bounds. The accompanying
+112 synthetic trials use fresh labels for inserted distances and do not
+exercise every geometric coincidence. The procedure recovers discrete
+positions only. It does not determine the radii.
+
+\clearpage
+\section{A conditional estimate for Fishburn's sum}\label{sec:I}
+
+\noindent\textit{Status.} A separate finite calculation gives the candidate starting order
+\[
+                  n\ge 2^{935}\qquad\text{for}\qquad
+                  \sum_p D_p\ge \binom n2 .
+\]
+It treats both parities. It supplies no numerical onset for equality classification or for the positive proportion in Section~\ref{sec:many}. The asymptotic arguments in this paper do not use this calculation. We give the reduction, its outstanding hypotheses and the arithmetic so that each can be assessed separately.
+
+\subsection{What the reduction requires}
+
+For a set of targets, count a loss of $j-1$ for each positive distance attained $j\ge1$ times at a pin. Unless specified otherwise, use all pins. Total loss on the full polygon is $n(n-1)-\sum_p D_p$. A group of $k$ targets costs at most $k(k-1)$, since each pair has at most two pins on its bisector. For a circular group we also use $k(n-1)/2$. Indeed, away from the centre each class has size at most two. There are $k(n-1)$ entries. If the centre is a pin, a strict supporting line there places all targets in an open semicircle. At its first target in angular order all $k-1$ chords have distinct lengths. The saving of $(k-1)/2$ there covers the excess $k/2-1$ at the centre.
+
+Repeatedly take all remaining vertices on a circle containing at least $2^{-68}n$ remaining vertices. Write $R$ for the residue and $r=|R|$. At each pin, charge each positive distance to every group it meets except the last, with $R$ last. These charges exactly account for the additional loss on merging groups. The following are \emph{inputs} to the calculation. Their full finite geometric derivations are not proved in this appendix.
+
+\begin{enumerate}
+\item A circular group of size $k$ incurs at most $nk/6$ charges if $k<n/64$, and at most $2^{-20}nk$ otherwise.
+\item The sum bound holds if fewer than $n/1000$ vertices lie off one circle. It also holds for two disjoint circular groups each larger than $n/3$ if the $s$ remaining points and the number $J_0$ of pin--distance classes meeting both groups satisfy $sn+2J_0\le n^2/25000$.
+\item For $r\ge0.49n$, let $H$ consist of targets in $R$ having an equal-distance partner in $R$ at at least $r/128$ pins of $R$. If $h=|H|\ge n/4$, the loss with pins and targets both in $H$ is at most $9h^2/20+3h/4$. The partners used to select $H$ need not belong to $H$.
+\end{enumerate}
+
+\noindent The first and third inputs require quantitative forms of incidence and rigidity arguments. The second requires finite stability estimates. The parameter checks below cannot certify any of these geometric implications.
+
+\clearpage
+\subsection{Combining the three inputs}
+
+Put $\epsilon=2^{-20}$, $c=1/6+1/64$, $a=r/n$ and $t=1-a$. Reserve $\epsilon n^2$ for all charges on groups of size at least $n/64$. Each smaller circular group, with charges included, costs at most $cnk$. If their total size is $xn$, the remaining circular groups cost at most $(t-x)^2n^2$ before charges. Convexity in $x\in[0,t]$ and the half bound give the normalized cost, excluding the reserve,
+\[
+                    \min\{t/2,\max(t^2,ct)\}.
+\]
+
+Suppose $a<0.49$ and the sum bound fails. Relative to the allowance $k(n-1)/2$ per group, the residue saves at least $r((n+1)/2-r)$. For $r\ge n/3$ this exceeds the reserve. Thus $r<n/3$. All groups of size at most $n/3$, now including the residue, save at least $nk/6$ each, with small-group charges included. Their total size $s$ is below $6\epsilon n$. There remain one or two large groups. In the latter case every class meeting both has been charged to the earlier one, so $sn+2J_0<8\epsilon n^2$. Input 2 applies in either case.
+
+For $a\ge0.49$, first restrict pins to $R$. Let $S_0$ count entries with a partner and $L_0$ count loss, both on $R$. Removing targets outside $H$ decreases these counts by at most $2w$ and $w$, respectively, where $w=(r-h)r/128$. Indeed, a deleted entry with a partner can leave at most one newly solitary entry. For $h<n/4$ use $S_0\le rh+2w$, $L_0\le h(h-1)+w$ and $h/r\le25/49$. Otherwise use input 3 and bound the contribution at each of the $r-h$ other pins by $h$. With $u=h/r$ this gives
+\begin{align*}
+ S_0/r^2&\le u-u^2/10+(1-u)/64+3h/(2r^2),\\
+ L_0/r^2&\le u-11u^2/20+(1-u)/128+3h/(4r^2).
+\end{align*}
+In both cases $S_0\le0.9r^2+3h/2$ and $L_0\le0.4555r^2+3h/4$.
+
+Restore all pins. For targets in $R$, the number $S$ of entries with partners is at most $n^2 f+3n/2$, with $f=a-a^2/10$. There are at most $2r^2$ ordered equal pairs. Cauchy--Schwarz on the nonsingleton classes gives loss at most $2r^2 S/(2r^2+S)$. Its derivative in $S$ is at most one. Alternatively add $(n-r)r$ directly to $L_0$. Including circular groups and the reserve, normalized loss is at most $\epsilon+3/(2n)$ plus
+\[
+\begin{cases}
+ 2a^2 f/(2a^2+f)+\min(t/2,t^2),&0.49\le a\le0.775,\\
+ 0.4555a^2+at+\max(t^2,ct),&0.775\le a\le1 .
+\end{cases}
+\]
+On intervals of width $10^{-4}$ take each increasing factor at the right endpoint and each decreasing factor at the left. Both bounds stay below $(n-1)/(2n)$ by more than $10^{-3}$, completing the conditional reduction.
+
+\clearpage
+\subsection{Reproducing the numerical estimate}
+
+The separate calculation assigns the following exponents to the geometric steps. A table of size at least $2^E$ is required in each row. In the last two rows the table has at least $n/4$ entries along each axis, costing two powers of two.
+\begin{center}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Step & Size & $E$ & Exponent for $n$\\
+\midrule
+Circular group below $n/64$ & $n$ & 928 & 928\\
+Larger circular group & $n$ & 709 & 709\\
+Three columns on a curve & $r$ & 917 & 919\\
+Four columns and rigid motions & $h$ & 933 & 935\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three-column estimates depend on bounds for families of maps of algebraic curves. In particular, the third row uses a sample count proportional to the actual degree of a component. Replacing that degree by an upper bound before counting samples would lose the cancellation used in this row.
+
+\paragraph{The largest term.}
+In the proposed four-column extraction, take four consecutive entries of a monotone matching, or the two ends and two interior entries of five consecutive entries. The endpoints identify the window. This gives four choices in total, with span coefficient $3+3\cdot4=15$. Assuming the underlying angle and span estimates, the normalized lower bound for their total weight is
+\[
+ L=4(0.19999)-165/P-30/Z,\qquad P=525,\quad Z=80.
+\]
+A pair $(b,m)$ prescribes a density and an average degree divided by $h$. For each integer $j$ put $C_j=\min_{(b,m)}\max\{b\binom j3,m\}$. In this minimum the two thresholds must come from the same pair. If every layer fails every pair, the proposed counting argument bounds the weight by
+\[
+ U=\sum_{i=3}^{Z-1}\sum_{j=3}^{P-1}
+ \frac{2\binom{i-1}{2}}{PZ}
+ \min\{Z,\max\{0,P(Z-i)-jZ\}\}\, C_j .
+\]
+The factor two accounts for orientation. The binomial factor counts three positive gaps with sum $i$. The truncated factor measures the width of the layer with integer span $j$. The rational calculation gives $U<0.108922$ and $L>0.110674$.
+
+\paragraph{Scope of the computation.}
+The accompanying \href{https://github.com/i89821493-sudo/erdos-982-fishburn-large-convex-polygons/blob/main/check_fishburn_935.py}{Python script} generates the pairs, compares the bounds and checks the interval estimates above. The central unresolved verification is whether the geometric extraction and motion estimates apply together with exactly these constants. The exponent $935$ is a candidate for independent review, not a certified cutoff.
+
 \clearpage\markboth{References}{}\phantomsection\label{sec:refs}
 \addcontentsline{toc}{section}{References}
 \small\begin{thebibliography}{99}
@@ -2361,6 +2705,9 @@ Consequently no universal proportion above one half is possible.
 \bibitem{sz} J. Solymosi and J. Zahl, \emph{Improved Elekes--Szab\'o type estimates using proximity}, 2022. \href{https://arxiv.org/abs/2211.13294}{arXiv:2211.13294}.
 \bibitem{stacks} The Stacks Project Authors, \emph{The Stacks Project}, \href{https://stacks.math.columbia.edu/download/varieties.pdf}{Varieties, Sections 6--9}, and Tags \href{https://stacks.math.columbia.edu/tag/035E}{035E}, \href{https://stacks.math.columbia.edu/tag/0AVB}{0AVB}, \href{https://stacks.math.columbia.edu/tag/04L2}{04L2}.
 \bibitem{toth} C. D. T\'oth, \emph{The Szemer\'edi--Trotter theorem in the complex plane}, 2003. \href{https://arxiv.org/abs/math/0305283}{arXiv:math/0305283}.
+\bibitem{puniru} Puniru, \emph{Large orders}, working notes on Erd\H{o}s problem 982,
+v1, Chapter 7, angular estimate for inserted points.
+\href{https://github.com/Puniru01/erdos-982-note/tree/v1/05-Large-Orders-Working-Paper}{Archived source}.
 \bibitem{wp} P. Wu and Q. Peng, \emph{Average pinned distances in the rational plane}, preprint, 2026. \href{https://hexagonmath.org/pdf/2612.00264v1}{Hexagon 2612.00264v1}.
 \bibitem{oval} P. Wu and Q. Peng, \emph{Pinned distances on convex analytic ovals}, preprint, 2026. \href{https://hexagonmath.org/pdf/2612.00258v1}{Hexagon 2612.00258v1}.
 \end{thebibliography}
@@ -2386,8 +2733,7 @@ it back cannot reduce the count at a surviving vertex.
 
 This estimate is provisional. All 123 parameter comparisons pass in exact
 arithmetic, conditional on geometric and counting estimates outside the proof
-presented here. The checks do not establish those estimates. We give no explicit
-threshold for Fishburn's bound, its equality cases or the proportion result.
+presented here. The checks do not establish those estimates. Appendix~\ref{sec:I} gives a separate conditional estimate of $2^{935}$ for Fishburn's sum alone.
 
 \subsection*{Where progress has slowed}
 
@@ -2472,7 +2818,7 @@ The human contributors claim no credit for the mathematical discoveries or proof
 
 We have chosen to present the proofs in conventional mathematical form.
 We have not formalized them in Lean. The calculations in Appendix~\ref{sec:E}
-check the stated examples only. The proposed proofs await independent expert
+check the stated examples only. The \href{https://github.com/i89821493-sudo/erdos-982-fishburn-large-convex-polygons/blob/6414b82d1101dc383401440362c33764e9207593/finite-order-notes.zip}{finite-order supplement} provides numerical checks and synthetic tests for Appendices G and H. These do not certify the geometric arguments. The proposed proofs await independent expert
 review. We welcome corrections, alternative arguments and independent formalization.
 
 \section*{Acknowledgments}
